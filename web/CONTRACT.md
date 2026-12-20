@@ -216,8 +216,9 @@ when the site draws that map (`maps` in `site.json`), and is 404 otherwise.
 | Answer | When |
 | --- | --- |
 | 400 `unknown_parameter` | A parameter, or a value of one, that the apps do not send. |
-| 429 `over_allowance` | The site has taken what it may of that service this month, or today of one that counts by the day. |
-| 429 `too_many_requests`, `Retry-After` | On a site open to all: this address took its part of the day, or asks faster than a person does. |
+| 429 `over_allowance` | The site has taken what it may of that service this month, or of what is given once. |
+| 429 `over_day`, `Retry-After` | On a site open to all: nothing more of that service today, the site having had its day or this address its part of it. `Retry-After` is how long until the day turns (UTC). |
+| 429 `too_many_requests`, `Retry-After` | On a site open to all: this address asks faster than a person does. |
 | 503 `no_key` | The server has no key for that service. |
 | 502 `{"error":"refused","status","detail"}` | The service refused: its own status, and what it said, without the key. A site open to all leaves `detail` out, which may name the account behind the key. Without `status`: an answer that could not be passed on. |
 | 504 `timeout`, `unreachable` | The service did not answer. |
@@ -258,13 +259,15 @@ an `Origin` other than the site's, whatever its method, or a `Sec-Fetch-Site` ot
 
 The site takes in a day, of each product, a tenth of what it may take in a month, so that one bad day is not the end
 of the month; of a service that stops a key for the day (Yelp, 500 a day), its share of that day if that is less. Past
-it, 429 `over_allowance` until the next day (UTC).
+it, 429 `over_day` until the next day (UTC).
 
 Visitors are told apart by the address they ask from, an IPv6 network counting as one. Each may ask 300 times a minute,
-and for 1,500 tiles and photos; and may take in a day, of each product, a tenth of the site's day, never more than
-1,500 nor less than 10, and the map itself (`GET /api/v1/map`) 40 times. Past either, 429 `too_many_requests`. A
-visitor is counted one for each time they asked, even for what could not be sent, so that asking for what never comes
-has an end too.
+and for 1,500 tiles and photos: past it, 429 `too_many_requests`, for a minute. Each may take in a day, of each
+product, half of the site's day (a tenth of what is given once and never again, as Tripadvisor's answers), never more
+than 1,500 nor less than 10, and the map itself (`GET /api/v1/map`) 100 times: past it, 429 `over_day`, as when the
+site has had its own. An address is not a person, and the part is there so that one does not take the day from all
+the others. A visitor is counted one for each time they asked, even for what could not be sent, so that asking for
+what never comes has an end too.
 
 The count of a visitor is kept under a number made from their address and a secret of the day. Both are deleted the day
 after, whether or not anyone comes.

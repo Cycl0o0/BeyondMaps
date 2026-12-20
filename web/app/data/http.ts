@@ -12,6 +12,8 @@ export type Failure =
 	| "RateLimited"
 	/** The web's share of the free allowance is spent. */
 	| "OverAllowance"
+	/** On a site open to all: what it gives in a day is spent, its own day or this visitor's part of it. */
+	| "OverDay"
 	| "BadRequest"
 	| "ServerError"
 	| "Timeout"
@@ -67,6 +69,8 @@ async function refusal(source: string, response: Response): Promise<ServiceError
 	switch (said?.error) {
 		case "over_allowance":
 			return new ServiceError("OverAllowance", source);
+		case "over_day":
+			return new ServiceError("OverDay", source);
 		case "no_key":
 			return new ServiceError("NoKey", source);
 		case "timeout":
@@ -106,7 +110,7 @@ async function send(source: string, door: Door, path: string, ask: Ask): Promise
 	if (!response.ok) {
 		const refused = await refusal(source, response);
 		// A refusal is written in the console, or it would be seen nowhere.
-		if (refused.failure !== "OverAllowance") console.warn(refused.message.slice(0, 300));
+		if (refused.failure !== "OverAllowance" && refused.failure !== "OverDay") console.warn(refused.message.slice(0, 300));
 		throw refused;
 	}
 	return response;

@@ -62,6 +62,7 @@ const FAILURES: Record<Failure, Text> = {
 	NotFound: "failure_not_found",
 	RateLimited: "failure_rate",
 	OverAllowance: "failure_allowance",
+	OverDay: "failure_day",
 	BadRequest: "failure_answer",
 	BadAnswer: "failure_answer",
 	ServerError: "failure_server",

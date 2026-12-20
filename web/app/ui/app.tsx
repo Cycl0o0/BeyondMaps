@@ -80,7 +80,7 @@ function MapSurface() {
 		} catch (error) {
 			console.warn("no map", error);
 			const gl = document.createElement("canvas").getContext("webgl2");
-			const why = error instanceof ServiceError && (error.failure === "OverAllowance" || error.failure === "RateLimited") ? error.failure : "Offline";
+			const why = error instanceof ServiceError && (error.failure === "OverAllowance" || error.failure === "OverDay" || error.failure === "RateLimited") ? error.failure : "Offline";
 			setTrouble(gl ? say("map_failed", "Mapbox", failureText(why)) : say("map_none"));
 		}
 	});

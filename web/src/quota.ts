@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { capFor, dayFor, type Product, PRODUCTS, takenBefore } from "../shared/products.ts";
+import { capFor, dayFor, type Product, PRODUCTS, type Taking, takenBefore } from "../shared/products.ts";
 import { site } from "../shared/site.ts";
 import { randomBase64Url, toBase64Url } from "./util.ts";
 
@@ -14,37 +14,46 @@ export { type Product, PRODUCTS };
 const entry = (product: Product): { free: number | null; once?: true } => PRODUCTS[product];
 
 /** What was taken of a product outside of this counter. */
-const before = (product: Product): number => takenBefore(site, product);
+const before = (product: Product, of: Taking = site): number => takenBefore(of, product);
 
 /** What the site's use of a product is read against; null when nothing holds it back. */
-export const capOf = (product: Product): number | null => capFor(site, product);
+export const capOf = (product: Product, of: Taking = site): number | null => capFor(of, product);
 
 /** Where the site stops asking: at its share of the month; of what is given once, shortly before its end, as the phone does (`Quota.allows`). */
-function end(product: Product): number | null {
+function end(product: Product, of: Taking = site): number | null {
 	const p = entry(product);
-	const cap = capOf(product);
+	const cap = capOf(product, of);
 	return p.once && p.free !== null && cap !== null ? Math.min(cap, Math.floor((p.free * 95) / 100)) : cap;
 }
 
 /** A public site takes in a day no more than this part of what it may take in a month: a bad day is not the end of the month. */
 const DAYS = 10;
-/** A visitor may take this part of the site's day. */
-const DAY_PART = 10;
+/**
+ * A visitor may take this part of the site's day. It is there so that no one takes the day from everyone else, not to
+ * count what a person asks: an address is a household, an office or a phone network as often as one person, and
+ * someone who looks for a place asks each service more in an hour than a small part of a small day holds.
+ */
+const DAY_PART = 2;
+/** Of what is given once and never again, this part: each answer taken is one fewer for good. */
+const ONCE_PART = 10;
 /** And of nothing more than this, however much the site may take. */
 const MOST_A_DAY = 1_500;
 /** Nor less than this, of what the site has any of. */
 const LEAST_A_DAY = 10;
-/** The map is drawn once for each time the page is opened: a visitor opens it this often in a day, and without it the site shows nothing. */
-const OWN: Partial<Record<Product, number>> = { MapboxMaps: 40 };
+/**
+ * The map is drawn once for each time the page is opened, and without it the site shows nothing: an address opens it
+ * this often in a day, so that one which opens it in a loop leaves the others theirs.
+ */
+const OWN: Partial<Record<Product, number>> = { MapboxMaps: 100 };
 
 /** What all the visitors of a public site may take of a product in a day; null when nothing holds the site back. */
-export function dayOf(product: Product): number | null {
-	const stop = end(product);
-	const day = dayFor(site, product);
+export function dayOf(product: Product, of: Taking = site): number | null {
+	const stop = end(product, of);
+	const day = dayFor(of, product);
 	if (stop === null) {
 		return day;
 	}
-	const left = stop - before(product);
+	const left = stop - before(product, of);
 	if (left <= 0) {
 		return 0;
 	}
@@ -53,12 +62,12 @@ export function dayOf(product: Product): number | null {
 }
 
 /** What one visitor may take of a product in a day; null when nothing holds the site itself back. */
-export function partOf(product: Product): number | null {
-	const day = dayOf(product);
+export function partOf(product: Product, of: Taking = site): number | null {
+	const day = dayOf(product, of);
 	if (day === null || day <= 0) {
 		return day;
 	}
-	return Math.min(MOST_A_DAY, OWN[product] ?? Infinity, Math.max(LEAST_A_DAY, Math.ceil(day / DAY_PART)));
+	return Math.min(MOST_A_DAY, OWN[product] ?? Infinity, Math.max(LEAST_A_DAY, Math.ceil(day / (entry(product).once ? ONCE_PART : DAY_PART))));
 }
 
 /** The line of what all the visitors took of a product in a day, among theirs: no visitor's number is written so. */
@@ -70,8 +79,8 @@ function period(product: Product, now: Date): string {
 
 const dateOf = (now: Date): string => now.toISOString().slice(0, 10);
 
-/** What a visitor is told when they may not have what they ask for. */
-export type Verdict = "ok" | /** The site has taken its share. */ "over_allowance" | /** This visitor has taken theirs for the day. */ "too_many_requests";
+/** Whether a visitor may have what they ask for. */
+export type Verdict = "ok" | /** The site has taken what it may, of the month or for good. */ "over_allowance" | /** Nothing more today: the site has had its day, or this visitor their part of it. */ "over_day";
 
 /** Counts the requests of the month, and refuses those that would go past what the web may ask for. A single object (`getByName("counter")`). */
 export class Counter extends DurableObject<Env> {
@@ -103,13 +112,13 @@ export class Counter extends DurableObject<Env> {
 		const day = dateOf(now);
 		const who = await this.#visitor(address, day);
 		const when = period(product, now);
-		const most = dayOf(product);
-		if (!this.#fits(product, when, n) || (most !== null && this.#visit(day, ALL, product) + n > most)) {
+		if (!this.#fits(product, when, n)) {
 			return "over_allowance";
 		}
+		const most = dayOf(product);
 		const part = partOf(product);
-		if (part !== null && this.#visit(day, who, product) + n > part) {
-			return "too_many_requests";
+		if ((most !== null && this.#visit(day, ALL, product) + n > most) || (part !== null && this.#visit(day, who, product) + n > part)) {
+			return "over_day";
 		}
 		this.#add(product, when, n);
 		this.#visited(day, who, product, n);

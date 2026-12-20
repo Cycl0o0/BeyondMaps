@@ -71,6 +71,7 @@ class Doors(site: String, private val log: (String) -> Unit = { Log.w("Doors", i
         val failure = when (told["error"].str) {
             "no_key" -> Failure.NoKey
             "over_allowance" -> Failure.OverAllowance
+            "over_day" -> Failure.OverDay
             "too_many_requests" -> Failure.RateLimited
             "timeout" -> Failure.Timeout
             "unreachable" -> Failure.Offline

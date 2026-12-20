@@ -243,6 +243,7 @@
     <string name="exported">Exporté</string>
     <string name="failure_allowance">Le quota gratuit du mois est épuisé.</string>
     <string name="failure_answer">Le service a donné une réponse illisible.</string>
+    <string name="failure_day">Le quota du jour est épuisé.</string>
     <string name="failure_forbidden">Le service a refusé cette demande.</string>
     <string name="failure_key">La clé est refusée : expirée ou révoquée.</string>
     <string name="failure_no_key">Pas de clé</string>

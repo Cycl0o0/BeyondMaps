@@ -244,6 +244,7 @@ export const texts = {
 	"exported": "Exported",
 	"failure_allowance": "This month’s free allowance is used up.",
 	"failure_answer": "The service gave an answer that could not be read.",
+	"failure_day": "Today’s allowance is used up.",
 	"failure_forbidden": "The service refused this request.",
 	"failure_key": "The key was refused: expired or revoked.",
 	"failure_no_key": "No key",

@@ -1,7 +1,7 @@
 // The tests of what the services answer (ServicesTest.kt, ReviewsTest): answers made up in the format of each,
 // in a town that does not exist (testdata/README.md).
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { factsOf, merge, same } from "../../app/core/agreement.ts";
 import { destination, length } from "../../app/core/geodesy.ts";
 import { ranges } from "../../app/core/hours.ts";
@@ -9,7 +9,7 @@ import { isAddress, keysOf, type Kind, type Place, SERVICES, whereOf } from "../
 import { isWalk, transitKind } from "../../app/core/route.ts";
 import { parseHere, parseMapbox, parseValhalla } from "../../app/data/directions.ts";
 import { parseIncidents, profileOf, reachAreas, sample } from "../../app/data/ground.ts";
-import { failureOf, ServiceError } from "../../app/data/http.ts";
+import { failureOf, json as asked, ServiceError } from "../../app/data/http.ts";
 import { type Json, list, some } from "../../app/data/json.ts";
 import { checked, esriPlace, herePlace, mapboxPlace, tomtomPlace } from "../../app/data/places.ts";
 import { fit, tripLocale, tripOpinion, tripPlace, tripReviews, yelpOpinion, yelpPlace, yelpReviews } from "../../app/data/reviews.ts";
@@ -133,6 +133,27 @@ describe("refusals", () => {
 	it("are named", () => {
 		expect([498, 401, 403, 404, 429, 400, 500].map(failureOf)).toEqual(["KeyRefused", "KeyRefused", "Forbidden", "NotFound", "RateLimited", "BadRequest", "ServerError"]);
 		expect(() => checked({ error: { code: 498, message: "Invalid Token", details: [] } })).toThrow(ServiceError);
+	});
+
+	it("of the site itself are told apart: asking too fast is not having had the day's part", async () => {
+		const said = async (status: number, body: unknown) => {
+			vi.stubGlobal("fetch", async () => Response.json(body, { status }));
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+			try {
+				await asked("HERE", "here", "discover");
+				return null;
+			} catch (error) {
+				return (error as ServiceError).failure;
+			} finally {
+				vi.unstubAllGlobals();
+				vi.restoreAllMocks();
+			}
+		};
+		expect(await said(429, { error: "too_many_requests" })).toBe("RateLimited");
+		expect(await said(429, { error: "over_day" })).toBe("OverDay");
+		expect(await said(429, { error: "over_allowance" })).toBe("OverAllowance");
+		// What a service says of its own pace comes inside the site's word, and is a matter of waiting too.
+		expect(await said(502, { error: "refused", status: 429 })).toBe("RateLimited");
 	});
 });
 

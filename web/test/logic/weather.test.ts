@@ -398,7 +398,7 @@ describe("what is asked of AccuWeather", () => {
 	it("names a refusal, and does not keep it", async () => {
 		const w = world();
 		const place = await w.weather.place(centre);
-		for (const named of ["KeyRefused", "Forbidden", "RateLimited", "ServerError", "OverAllowance", "NoKey", "Offline"] as const) {
+		for (const named of ["KeyRefused", "Forbidden", "RateLimited", "ServerError", "OverAllowance", "OverDay", "NoKey", "Offline"] as const) {
 			w.refuse = named;
 			expect(await failure(() => w.weather.now(place))).toBe(named);
 		}
@@ -406,7 +406,7 @@ describe("what is asked of AccuWeather", () => {
 		// Once it answers again, it is asked again.
 		w.refuse = null;
 		expect((await w.weather.now(place)).text).toBe("Averses");
-		expect(w.asked).toHaveLength(9);
+		expect(w.asked).toHaveLength(10);
 	});
 
 	it("says so where AccuWeather has no place", async () => {

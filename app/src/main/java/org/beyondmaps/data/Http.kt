@@ -44,6 +44,9 @@ enum class Failure {
 
     /** The month's free allowance is spent, and the app is set to stay within it. */
     OverAllowance,
+
+    /** Through a site open to all: what it gives in a day is spent, its own day or this address's part of it. */
+    OverDay,
     BadRequest,
     ServerError,
     Timeout,

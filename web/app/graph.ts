@@ -57,9 +57,9 @@ export async function openMaps(): Promise<MapAccess> {
 		throw new ServiceError("Offline", "Mapbox");
 	}
 	if (response.status === 429) {
-		// A public site has drawn all the maps it may this month, or this visitor theirs of the day.
+		// A public site has drawn all the maps it may this month, or today; or this visitor theirs of the day.
 		const said = (await response.json().catch(() => null)) as { error?: string } | null;
-		throw new ServiceError(said?.error === "over_allowance" ? "OverAllowance" : "RateLimited", "Mapbox");
+		throw new ServiceError(said?.error === "over_allowance" ? "OverAllowance" : said?.error === "over_day" ? "OverDay" : "RateLimited", "Mapbox");
 	}
 	if (!response.ok) throw new ServiceError(response.status === 401 ? "Forbidden" : "ServerError", "Mapbox");
 	const answer = (await response.json()) as MapAccess;

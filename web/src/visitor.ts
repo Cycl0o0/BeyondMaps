@@ -24,10 +24,19 @@ export async function tooFast(env: Env, visitor: string, tile = false): Promise<
 	return !success;
 }
 
-/** What a visitor is answered when they may not have what they ask for; one who took their part of the day is told when to come back. */
-export function refused(verdict: Exclude<Verdict, "ok">): Response {
-	if (verdict === "over_allowance") {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * What a visitor is answered when they may not have what they ask for, and when to come back: in a minute for one who
+ * asks too fast, when the day turns (UTC) for one whose part of the day is taken or who comes after the site had its
+ * own. What the site may take of a month, or for good, has no such time.
+ */
+export function refused(why: Exclude<Verdict, "ok"> | "too_many_requests"): Response {
+	if (why === "over_allowance") {
 		return fail(429, "over_allowance");
+	}
+	if (why === "over_day") {
+		return fail(429, "over_day", { "Retry-After": String(Math.ceil((DAY_MS - (Date.now() % DAY_MS)) / 1000)) });
 	}
 	return fail(429, "too_many_requests", { "Retry-After": "60" });
 }

@@ -105,7 +105,7 @@ export function ReviewsBlock(p: { of: PlacePanel }) {
 
 /** The sites that gave no answer, and why: without it, a fault would look like a place nobody wrote about. */
 function Unread(p: { of: PlacePanel; critics: Critic[] }) {
-	const again = () => p.critics.some((c) => p.of.unread[c] !== "OverAllowance");
+	const again = () => p.critics.some((c) => p.of.unread[c] !== "OverAllowance" && p.of.unread[c] !== "OverDay");
 	return (
 		<div class="unread">
 			<div class="unread-words">

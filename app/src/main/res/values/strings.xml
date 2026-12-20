@@ -244,6 +244,7 @@
     <string name="exported">Exported</string>
     <string name="failure_allowance">This month’s free allowance is used up.</string>
     <string name="failure_answer">The service gave an answer that could not be read.</string>
+    <string name="failure_day">Today’s allowance is used up.</string>
     <string name="failure_forbidden">The service refused this request.</string>
     <string name="failure_key">The key was refused: expired or revoked.</string>
     <string name="failure_no_key">No key</string>

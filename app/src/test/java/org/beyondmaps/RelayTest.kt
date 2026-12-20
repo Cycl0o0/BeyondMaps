@@ -267,6 +267,7 @@ class RelayTest {
         assertNull(refused(200, "{}"))
         assertEquals(Failure.NoKey, refused(503, """{"error":"no_key"}"""))
         assertEquals(Failure.OverAllowance, refused(429, """{"error":"over_allowance"}"""))
+        assertEquals(Failure.OverDay, refused(429, """{"error":"over_day"}"""))
         assertEquals(Failure.RateLimited, refused(429, """{"error":"too_many_requests"}"""))
         assertEquals(Failure.Timeout, refused(504, """{"error":"timeout"}"""))
         assertEquals(Failure.Offline, refused(504, """{"error":"unreachable"}"""))

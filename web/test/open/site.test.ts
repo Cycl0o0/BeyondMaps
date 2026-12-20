@@ -271,35 +271,41 @@ function closed(response: Response): boolean {
 }
 
 describe("what holds a visitor to their part", () => {
-	it("is a tenth of what the site may take in a day, which is a tenth of its month", async () => {
+	it("is half of what the site may take in a day, which is a tenth of its month", async () => {
 		expect(capOf("HereSearch")).toBe(1_500);
-		expect([dayOf("HereSearch"), partOf("HereSearch")]).toEqual([150, 15]);
-		expect([dayOf("MapboxSearch"), partOf("MapboxSearch")]).toEqual([1_500, 150]);
+		expect([dayOf("HereSearch"), partOf("HereSearch")]).toEqual([150, 75]);
+		expect([dayOf("MapboxSearch"), partOf("MapboxSearch")]).toEqual([1_500, 750]);
 		// Never more than this, however much the site may take; nor less than ten of what it has any of.
 		expect(partOf("EsriTiles")).toBe(1_500);
 		expect(partOf("Grok")).toBe(10);
 		expect([dayOf("TripadvisorContent"), partOf("TripadvisorContent")]).toEqual([0, 0]);
-		for (let i = 0; i < 15; i++) expect((await ask(`/api/maps/here/discover?q=${i}`)).status, String(i)).toBe(200);
+		// Of what is given once and never again, a tenth: on a site that has all of it left.
+		const whole = { public: true, share: 0.3, caps: {}, tripadvisorSpent: 0 };
+		expect([dayOf("TripadvisorContent", whole), partOf("TripadvisorContent", whole)]).toEqual([95, 10]);
+		for (let i = 0; i < 75; i++) expect((await ask(`/api/maps/here/discover?q=${i}`)).status, String(i)).toBe(200);
 		const held = await ask("/api/maps/here/discover?q=more");
 		expect(held.status).toBe(429);
-		expect(await error(held)).toBe("too_many_requests");
-		expect(held.headers.get("Retry-After")).toBe("60");
-		expect(sent).toHaveLength(15);
+		// Not the word of one who asks too fast: waiting a minute would change nothing. They are told when the day turns.
+		expect(await error(held)).toBe("over_day");
+		const day = 24 * 3_600_000;
+		expect(Math.abs(Number(held.headers.get("Retry-After")) - (day - (Date.now() % day)) / 1000)).toBeLessThan(3);
+		expect(sent).toHaveLength(75);
 		// Their part of one service is not their part of another, and it is theirs alone.
 		expect((await ask("/api/maps/here/autosuggest?q=x")).status).toBe(200);
 		expect((await ask("/api/maps/here/discover?q=x", {}, "203.0.113.7")).status).toBe(200);
-		expect(await used("HereSearch")).toBe(16);
-		expect(await taken("HereSearch")).toBe(16);
+		expect(await used("HereSearch")).toBe(76);
+		expect(await taken("HereSearch")).toBe(76);
 	});
 
 	it("is the site's day for all who come: a bad day is not the end of the month", async () => {
-		for (let visitor = 1; visitor <= 10; visitor++) {
-			for (let i = 0; i < 15; i++) expect((await ask(`/api/maps/here/discover?q=${i}`, {}, `203.0.113.${visitor}`)).status, `${visitor}/${i}`).toBe(200);
+		for (let visitor = 1; visitor <= 2; visitor++) {
+			for (let i = 0; i < 75; i++) expect((await ask(`/api/maps/here/discover?q=${i}`, {}, `203.0.113.${visitor}`)).status, `${visitor}/${i}`).toBe(200);
 		}
 		// A hundred and fifty of the month's fifteen hundred: whoever comes next is told the site has had its day.
 		const over = await ask("/api/maps/here/discover?q=x", {}, "203.0.113.11");
 		expect(over.status).toBe(429);
-		expect(await error(over)).toBe("over_allowance");
+		expect(await error(over)).toBe("over_day");
+		expect(Number(over.headers.get("Retry-After"))).toBeGreaterThan(0);
 		expect(sent).toHaveLength(150);
 		expect(await used("HereSearch")).toBe(150);
 		// The day after, it answers again.
@@ -312,17 +318,17 @@ describe("what holds a visitor to their part", () => {
 	});
 
 	it("draws the map for a visitor as often as a person opens it in a day", async () => {
-		expect([dayOf("MapboxMaps"), partOf("MapboxMaps")]).toEqual([1_500, 40]);
-		for (let i = 0; i < 40; i++) expect((await ask("/api/v1/map")).status, String(i)).toBe(200);
+		expect([dayOf("MapboxMaps"), partOf("MapboxMaps")]).toEqual([1_500, 100]);
+		for (let i = 0; i < 100; i++) expect((await ask("/api/v1/map")).status, String(i)).toBe(200);
 		const held = await ask("/api/v1/map");
 		expect(held.status).toBe(429);
-		expect(await error(held)).toBe("too_many_requests");
+		expect(await error(held)).toBe("over_day");
 		// The app on a phone draws its own map, and is not counted for it.
 		expect((await ask("/api/v1/services")).status).toBe(200);
 	});
 
 	it("counts a whole network of the newer addresses as one visitor", async () => {
-		for (let i = 0; i < 15; i++) await ask(`/api/maps/here/discover?q=${i}`, {}, `2001:db8:1:2::${(i + 1).toString(16)}`);
+		for (let i = 0; i < 75; i++) await ask(`/api/maps/here/discover?q=${i}`, {}, `2001:db8:1:2::${(i + 1).toString(16)}`);
 		expect((await ask("/api/maps/here/discover?q=x", {}, "2001:db8:1:2:ffff::1")).status).toBe(429);
 		expect((await ask("/api/maps/here/discover?q=x", {}, "2001:db8:1:3::1")).status).toBe(200);
 	});
@@ -386,18 +392,16 @@ describe("what holds a visitor to their part", () => {
 	});
 
 	it("is their part of the day too, of a service that stops a key for the day", async () => {
-		// Yelp answers five hundred times a day, whoever asks: the site takes its share of that day, and a visitor a tenth of it.
-		expect(partOf("YelpReviews")).toBe(15);
+		// Yelp answers five hundred times a day, whoever asks: the site takes its share of that day, and a visitor half of it.
+		expect([dayOf("YelpReviews"), partOf("YelpReviews")]).toEqual([150, 75]);
 		answer = () => Response.json({ businesses: [] });
-		for (let i = 0; i < 15; i++) expect((await ask("/api/maps/yelp/businesses/search?term=x")).status, String(i)).toBe(200);
-		expect(await error(await ask("/api/maps/yelp/businesses/search?term=x"))).toBe("too_many_requests");
-		for (let visitor = 2; visitor <= 10; visitor++) {
-			for (let i = 0; i < 15; i++) expect((await ask("/api/maps/yelp/businesses/search?term=x", {}, `203.0.113.${visitor}`)).status, `${visitor}/${i}`).toBe(200);
-		}
+		for (let i = 0; i < 75; i++) expect((await ask("/api/maps/yelp/businesses/search?term=x")).status, String(i)).toBe(200);
+		expect(await error(await ask("/api/maps/yelp/businesses/search?term=x"))).toBe("over_day");
+		for (let i = 0; i < 75; i++) expect((await ask("/api/maps/yelp/businesses/search?term=x", {}, "203.0.113.2")).status, String(i)).toBe(200);
 		// A hundred and fifty in the day: the rest of it is left to whoever else shares the key.
 		const over = await ask("/api/maps/yelp/businesses/search?term=x", {}, "203.0.113.11");
 		expect(over.status).toBe(429);
-		expect(await error(over)).toBe("over_allowance");
+		expect(await error(over)).toBe("over_day");
 		expect(sent).toHaveLength(150);
 	});
 

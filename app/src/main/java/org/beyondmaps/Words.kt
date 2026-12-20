@@ -35,6 +35,7 @@ class Words(private val context: Context) : GuideWords, TransitWords {
             Failure.NotFound -> R.string.failure_not_found
             Failure.RateLimited -> R.string.failure_rate
             Failure.OverAllowance -> R.string.failure_allowance
+            Failure.OverDay -> R.string.failure_day
             Failure.BadRequest, Failure.BadAnswer -> R.string.failure_answer
             Failure.ServerError -> R.string.failure_server
             Failure.Timeout -> R.string.failure_timeout

@@ -244,6 +244,7 @@ export const texts = {
 	"exported": "Exporté",
 	"failure_allowance": "Le quota gratuit du mois est épuisé.",
 	"failure_answer": "Le service a donné une réponse illisible.",
+	"failure_day": "Le quota du jour est épuisé.",
 	"failure_forbidden": "Le service a refusé cette demande.",
 	"failure_key": "La clé est refusée : expirée ou révoquée.",
 	"failure_no_key": "Pas de clé",

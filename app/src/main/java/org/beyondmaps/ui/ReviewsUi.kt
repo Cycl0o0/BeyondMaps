@@ -130,7 +130,7 @@ fun ReviewsBlock(model: AppModel, p: PlacePanel) {
 @Composable
 private fun Unread(p: PlacePanel, onRetry: () -> Unit) {
     val t = tints
-    val again = p.unread.values.any { it != Failure.OverAllowance }
+    val again = p.unread.values.any { it != Failure.OverAllowance && it != Failure.OverDay }
     Row(Modifier.fillMaxWidth().then(if (again) Modifier.tap(shape = RectangleShape, onClick = onRetry) else Modifier).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             for ((critic, why) in p.unread) {
