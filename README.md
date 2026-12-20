@@ -4,9 +4,9 @@ A map app for Android that puts the same question to several map services and sh
 place, an address or a route is asked of Mapbox, HERE, TomTom and Esri at once, and of the open services Transitous and
 Valhalla. The app keeps the best of each answer and says which service it comes from.
 
-There is a phone app, a companion for Wear OS, a screen for Android Auto and a [web version](web/README.md). You can
-take a [release](#releases), or build the app with your own keys: a service you have no key for is switched off. The
-app speaks English and French.
+There is a phone app, a companion for Wear OS, a screen for Android Auto and a [web version](web/README.md), open to
+all at [beyond.maps.cyclooo.fr](https://beyond.maps.cyclooo.fr). You can take a [release](#releases), or build the app
+with your own keys: a service you have no key for is switched off. The app speaks English and French.
 
 ## What it does
 
@@ -285,7 +285,8 @@ each service's own format, all of them made up, in a town that does not exist. T
 ## Support
 
 Past what each map service gives for free, every request is billed to whoever holds the keys. To help pay for the ones
-behind this project's public site and its `ready` builds: [ko-fi.com/cycl0o0](https://ko-fi.com/cycl0o0).
+behind [this project's public site](https://beyond.maps.cyclooo.fr) and its `ready` builds:
+[ko-fi.com/cycl0o0](https://ko-fi.com/cycl0o0).
 
 ## License
 
