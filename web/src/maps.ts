@@ -161,6 +161,13 @@ export async function maps(request: Request, url: URL, env: Env, ctx: ExecutionC
 			target.searchParams.append(name, value);
 		}
 	}
+	for (const [name, value] of Object.entries(rule.sends?.(url.searchParams) ?? {})) {
+		if (value === null) {
+			target.searchParams.delete(name);
+		} else {
+			target.searchParams.set(name, value);
+		}
+	}
 	let cost = 1;
 	if (rule.many) {
 		// Counted as many as are asked for, and asked for as many as are counted.

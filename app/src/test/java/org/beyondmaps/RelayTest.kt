@@ -240,6 +240,28 @@ class RelayTest {
         }
     }
 
+    /** Esri takes the stops of a way as JSON in the address: a site is sent the points alone, and writes it (web/src/rules.ts). */
+    @Test
+    fun aSiteIsGivenThePointsOfAWayAndEsriItsStops() = runBlocking {
+        val walk = RouteRequest(stops = listOf(from, LatLon(46.1212, -0.4257), to), mode = TravelMode.Walk, language = "fr")
+        val through = Unsent()
+        ask { EsriRouting(through.http(Doors(site) { }), quota(), Doors.KEY).routes(walk) }
+        val short = through.asked.single().url
+        assertEquals("/api/maps/esri/solve", short.encodedPath)
+        assertEquals("-0.429840,46.117990;-0.425700,46.121200;-0.421500,46.124500", short.queryParameter("stops"))
+        assertEquals("walk", short.queryParameter("travelMode"))
+        assertEquals("fr", short.queryParameter("directionsLanguage"))
+
+        val direct = Unsent()
+        ask { EsriRouting(direct.http(), Quota(null), "a-key-of-ones-own").routes(walk) }
+        val whole = direct.asked.single().url
+        assertEquals("route-api.arcgis.com", whole.host)
+        val stops = Http.JSON.parseToJsonElement(whole.queryParameter("stops")!!)["features"].list
+        assertEquals(listOf("votre départ", "l'étape 1", "votre destination"), stops.map { it["attributes"]["Name"].str })
+        assertEquals(listOf(-0.42984, 46.11799), listOf(stops[0]["geometry"]["x"].num, stops[0]["geometry"]["y"].num))
+        assertEquals("WALK", Http.JSON.parseToJsonElement(whole.queryParameter("travelMode")!!)["type"].str)
+    }
+
     @Test
     fun whatTheSiteRefusesIsSaidInTheAppsOwnTerms() = runBlocking {
         assertNull(refused(200, "{}"))

@@ -106,32 +106,51 @@ describe("the way to the services", () => {
 		expect(names.map((name) => sent.at(-1)!.headers.get(name))).toEqual([null, null, null]);
 	});
 
-	it("asks Esri for one way at a time, by stops as the apps write them", async () => {
-		const way = (stops: unknown) => `/api/maps/esri/solve?f=json&stops=${encodeURIComponent(JSON.stringify(stops))}`;
-		const stop = (x: number, y: number, attributes: object = { Name: "stop" }) => ({ geometry: { x, y }, attributes });
+	it("asks Esri for one way at a time, writing its stops from the points the apps send", async () => {
+		const way = (stops: string, more = "") => `/api/maps/esri/solve?f=json&stops=${stops}${more}`;
 		const before = await used("EsriRoutes");
-		expect((await ask(way({ features: [stop(2.1, 48.8), stop(2.2, 48.9), stop(2.3, 48.7)] }))).status).toBe(200);
-		expect(JSON.parse(new URL(sent[0]!.url).searchParams.get("stops")!).features).toHaveLength(3);
-		for (const [why, asked] of Object.entries({
-			// Stops told apart by the name of a way make as many ways, each of which is billed.
-			"several ways": { features: [stop(2.1, 48.8, { RouteName: "a" }), stop(2.2, 48.9, { RouteName: "a" }), stop(2.3, 48.7, { RouteName: "b" }), stop(2.4, 48.6, { RouteName: "b" })] },
+		expect((await ask(way("2.100000,48.800000;2.200000,48.900000;2.300000,48.700000", "&directionsLanguage=fr&travelMode=walk&startTime=now"))).status).toBe(200);
+		const asked = new URL(sent[0]!.url).searchParams;
+		// Each a stop with a name, all of one way.
+		expect(JSON.parse(asked.get("stops")!)).toEqual({
+			features: [
+				{ geometry: { x: 2.1, y: 48.8 }, attributes: { Name: "votre départ" } },
+				{ geometry: { x: 2.2, y: 48.9 }, attributes: { Name: "l'étape 1" } },
+				{ geometry: { x: 2.3, y: 48.7 }, attributes: { Name: "votre destination" } },
+			],
+		});
+		// Its way of walking, whole.
+		expect(JSON.parse(asked.get("travelMode")!)).toMatchObject({ type: "WALK", impedanceAttributeName: "WalkTime", id: "caFAgoThrvUpkFBW" });
+		expect(asked.get("startTime")).toBe("now");
+		// By car and in English, no way of travelling is named.
+		expect((await ask(way("-0.43,46.11;-0.42,46.12", "&directionsLanguage=en"))).status).toBe(200);
+		const car = new URL(sent[1]!.url).searchParams;
+		expect((JSON.parse(car.get("stops")!) as { features: { attributes: { Name: string } }[] }).features.map((stop) => stop.attributes.Name)).toEqual(["your start", "your destination"]);
+		expect(car.has("travelMode")).toBe(false);
+		const stop = (x: number, y: number, attributes: object) => ({ geometry: { x, y }, attributes });
+		for (const [why, stops] of Object.entries({
+			// As Esri itself takes them: stops told apart by the name of a way make as many ways, each of which is billed.
+			"several ways": JSON.stringify({ features: [stop(2.1, 48.8, { RouteName: "a" }), stop(2.2, 48.9, { RouteName: "a" }), stop(2.3, 48.7, { RouteName: "b" }), stop(2.4, 48.6, { RouteName: "b" })] }),
 			// Esri would go and fetch them.
-			"an address": { url: "https://elsewhere.test/stops.json" },
-			"an address beside": { features: [stop(2.1, 48.8), stop(2.2, 48.9)], url: "https://elsewhere.test/stops.json" },
-			"one stop": { features: [stop(2.1, 48.8)] },
-			"too many": { features: Array.from({ length: 13 }, (_, i) => stop(2 + i / 100, 48.8)) },
-			"no point": { features: [stop(2.1, 48.8), { geometry: { x: "2.2", y: 48.9 } }] },
-			"more than a point": { features: [stop(2.1, 48.8), { geometry: { x: 2.2, y: 48.9, spatialReference: { wkid: 4326 } } }] },
+			"an address": JSON.stringify({ url: "https://elsewhere.test/stops.json" }),
+			"an address, written short": "https://elsewhere.test/stops.json",
+			"one stop": "2.1,48.8",
+			"too many": Array.from({ length: 13 }, (_, i) => `${(2 + i / 100).toFixed(2)},48.8`).join(";"),
+			"half a point": "2.1,48.8;2.2",
+			"more than a point": "2.1,48.8;2.2,48.9,0",
+			"a name beside": "2.1,48.8;2.2,48.9;RouteName=b",
+			"not a number": "2.1,48.8;1e3,4",
 		})) {
-			const response = await ask(way(asked));
+			const response = await ask(way(encodeURIComponent(stops)));
 			expect(response.status, why).toBe(400);
 			expect(await response.json(), why).toEqual({ error: "unknown_parameter" });
 		}
-		// Nor a way without stops, nor stops written another way.
+		// Nor a way without stops, another way of travelling than its walk, or directions in a language the apps do not speak.
 		expect((await ask("/api/maps/esri/solve?f=json")).status).toBe(400);
-		expect((await ask("/api/maps/esri/solve?f=json&stops=2.1,48.8;2.2,48.9")).status).toBe(400);
-		expect(sent).toHaveLength(1);
-		expect(await used("EsriRoutes")).toBe(before + 1);
+		expect((await ask(way("2.1,48.8;2.2,48.9", `&travelMode=${encodeURIComponent('{"type":"TRUCK"}')}`))).status).toBe(400);
+		expect((await ask(way("2.1,48.8;2.2,48.9", "&directionsLanguage=de"))).status).toBe(400);
+		expect(sent).toHaveLength(2);
+		expect(await used("EsriRoutes")).toBe(before + 2);
 	});
 
 	it("sends on of a body what the apps write in it, and nothing beside", async () => {
@@ -210,7 +229,7 @@ describe("the way to the services", () => {
 			"esri/findAddressCandidates?f=json&SingleLine=cafe&forStorage=true",
 			"esri/findAddressCandidates?f=json&SingleLine=cafe&maxLocations=1&maxLocations=50",
 			"esri/findAddressCandidates?f=json&SingleLine=cafe&MaxLocations=50",
-			"esri/solve?f=json&stops=x&findBestSequence=true",
+			"esri/solve?f=json&stops=2.1,48.8;2.2,48.9&findBestSequence=true",
 			"mapbox/search/geocode/v6/forward?q=x&permanent=true",
 			"here/routes?transportMode=truck&origin=0,0&destination=1,1",
 			"here/routes?transportMode=pedestrian&transportMode=car&origin=0,0&destination=1,1",
@@ -261,19 +280,30 @@ describe("the way to the services", () => {
 		// Transitous's vehicles in an area.
 		await ask("/api/maps/transitous/v6/map/trips?zoom=15&min=46.11,-0.44&max=46.13,-0.42&startTime=2026-12-18T10:00:00Z&endTime=2026-12-18T10:05:00Z");
 		expect(new URL(sent.at(-1)!.url).pathname).toBe("/api/v6/map/trips");
-		// OpenStreetMap's plans inside buildings, from Overpass's main server or another, with no key.
-		const plans = indoorQuery("46.11700,-0.43100,46.11900,-0.42800");
-		expect((await ask(`/api/maps/overpass/mailru?data=${encodeURIComponent(plans)}`)).status).toBe(200);
+		// OpenStreetMap's plans inside buildings, from Overpass's main server or another, with no key: the app names the
+		// area, and the question about it is written here.
+		const area = "46.11700,-0.43100,46.11900,-0.42800";
+		expect((await ask(`/api/maps/overpass/mailru?area=${area}`)).status).toBe(200);
 		const overpass = new URL(sent.at(-1)!.url);
 		expect(overpass.origin + overpass.pathname).toBe("https://maps.mail.ru/osm/tools/overpass/api/interpreter");
-		expect([...overpass.searchParams]).toEqual([["data", plans]]);
-		expect((await ask(`/api/maps/overpass/elsewhere?data=${encodeURIComponent(plans)}`)).status).toBe(404);
-		// Its servers are volunteers': they are asked the app's question, about what a screen shows, and no other.
+		expect([...overpass.searchParams]).toEqual([["data", indoorQuery(area)]]);
+		expect((await ask(`/api/maps/overpass/elsewhere?area=${area}`)).status).toBe(404);
+		// Its servers are volunteers': they are asked about what a screen shows, and nothing of the question is written by who asks.
 		const asked = sent.length;
-		for (const data of ["[out:json];node(0,-180,90,180);out;", plans.replace("[timeout:20]", "[timeout:900]"), `${plans}node(1,1,2,2);out;`, indoorQuery("46.00000,-0.43100,46.90000,-0.42800"), indoorQuery("46.11900,-0.43100,46.11700,-0.42800"), ""]) {
-			const refused = await ask(`/api/maps/overpass/main?data=${encodeURIComponent(data)}`);
-			expect(refused.status, data).toBe(400);
-			expect(await refused.json(), data).toEqual({ error: "unknown_parameter" });
+		for (const query of [
+			`data=${encodeURIComponent(indoorQuery(area))}`,
+			`area=${area}&data=${encodeURIComponent("[out:json];node(0,-180,90,180);out;")}`,
+			"area=46.00000,-0.43100,46.90000,-0.42800",
+			"area=46.11900,-0.43100,46.11700,-0.42800",
+			"area=46.117,-0.431,46.119,-0.428",
+			`area=${area});node(1,1,2,2`,
+			`area=${area}&area=${area}`,
+			"area=",
+			"",
+		]) {
+			const refused = await ask(`/api/maps/overpass/main?${query}`);
+			expect(refused.status, query).toBe(400);
+			expect(await refused.json(), query).toEqual({ error: "unknown_parameter" });
 		}
 		expect(sent.length).toBe(asked);
 		// TomTom's routing of before Orbis is known, though this suite has no key for TomTom.

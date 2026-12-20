@@ -1,4 +1,3 @@
-import { indoorQuery } from "../../shared/indoor.ts";
 import { type Bounds, inside } from "../core/latlon.ts";
 import { type IndoorPlan, parseIndoor } from "../core/indoor.ts";
 import { json, pace, ServiceError } from "./http.ts";
@@ -26,13 +25,12 @@ export class IndoorPlans {
 		const dx = (area.east - area.west) * 0.5;
 		const wide = { south: area.south - dy, west: area.west - dx, north: area.north + dy, east: area.east + dx };
 		const box = [wide.south, wide.west, wide.north, wide.east].map((v) => v.toFixed(5)).join(",");
-		const data = indoorQuery(box);
 		let last: unknown = null;
 		for (let i = 0; i < SERVERS.length; i++) {
 			const n = (this.good + i) % SERVERS.length;
 			await this.wait();
 			try {
-				const answer = await json("OpenStreetMap", "overpass", SERVERS[n]!, { query: { data }, ...(signal ? { signal } : {}) });
+				const answer = await json("OpenStreetMap", "overpass", SERVERS[n]!, { query: { area: box }, ...(signal ? { signal } : {}) });
 				this.good = n;
 				const plan = parseIndoor(answer);
 				this.known = { bounds: wide, plan };

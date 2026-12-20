@@ -453,50 +453,25 @@ function tomtomManeuver(code: string | null, exit: number | null): Maneuver {
 
 // ----- Esri's routes (World Route): by car with the traffic of the moment, and on foot; it has none by bike -----
 
-/** Its way of walking, as `retrieveTravelModes` gives it: it is only taken whole (EsriRouting.WALKING). */
-const WALKING = {
-	attributeParameterValues: [
-		{ attributeName: "WalkTime", parameterName: "Walking Speed (km/h)", value: 5 },
-		{ attributeName: "Avoid Private Roads", parameterName: "Restriction Usage", value: "AVOID_MEDIUM" },
-		{ attributeName: "Avoid Roads Unsuitable for Pedestrians", parameterName: "Restriction Usage", value: "AVOID_HIGH" },
-		{ attributeName: "Preferred for Pedestrians", parameterName: "Restriction Usage", value: "PREFER_LOW" },
-		{ attributeName: "Walking", parameterName: "Restriction Usage", value: "PROHIBITED" },
-	],
-	description: "Follows paths and roads that allow pedestrian traffic and finds solutions that optimize travel time. The walking speed is set to 5 kilometers per hour.",
-	distanceAttributeName: "Kilometers",
-	id: "caFAgoThrvUpkFBW",
-	impedanceAttributeName: "WalkTime",
-	name: "Walking Time",
-	restrictionAttributeNames: ["Avoid Private Roads", "Avoid Roads Unsuitable for Pedestrians", "Preferred for Pedestrians", "Walking"],
-	simplificationTolerance: 2,
-	simplificationToleranceUnits: "esriMeters",
-	timeAttributeName: "WalkTime",
-	type: "WALK",
-	useHierarchy: true,
-	uturnAtJunctions: "esriNFSBAllowBacktrack",
-};
-
 async function esriRoutes(r: RouteRequest, signal?: AbortSignal): Promise<Route[]> {
 	// Its roads to avoid come with those of its way of travelling, which would have to be given whole: it is left out.
 	if (r.mode === "Cycle" || r.mode === "Transit" || r.avoid.length > 0) throw new ServiceError("BadRequest", "Esri");
-	const french = r.language.startsWith("fr");
-	const name = (i: number) => (i === 0 ? (french ? "votre départ" : "your start") : i === r.stops.length - 1 ? (french ? "votre destination" : "your destination") : french ? `l'étape ${i}` : `stop ${i}`);
 	const answer = checked(
 		await json("Esri", "esri", "solve", {
 			query: {
 				f: "json",
-				// Named, or its directions say "Location 2".
-				stops: JSON.stringify({ features: r.stops.map((p, i) => ({ geometry: { x: p.lon, y: p.lat }, attributes: { Name: name(i) } })) }),
+				// The points alone: the site writes them out as Esri takes them, and its way of walking (src/rules.ts).
+				stops: r.stops.map(lonLat).join(";"),
 				returnDirections: true,
 				returnRoutes: true,
 				returnStops: false,
 				outputLines: "esriNAOutputLineTrueShape",
 				outSR: 4326,
-				directionsLanguage: french ? "fr" : "en",
+				directionsLanguage: r.language.startsWith("fr") ? "fr" : "en",
 				directionsLengthUnits: "esriNAUKilometers",
 				directionsOutputType: "esriDOTComplete",
 				startTime: departAt(r) ?? "now",
-				travelMode: r.mode === "Walk" ? JSON.stringify(WALKING) : null,
+				travelMode: r.mode === "Walk" ? "walk" : null,
 			},
 			...signalOf(signal),
 		}),

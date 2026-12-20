@@ -366,7 +366,7 @@ describe("what holds a visitor to their part", () => {
 	it("takes no parameter the apps do not send, and counts none of what it refuses", async () => {
 		for (const path of [
 			"esri/findAddressCandidates?f=json&SingleLine=cafe&maxLocations=1&maxLocations=50&forStorage=true",
-			"esri/solve?f=json&stops=x&findBestSequence=true",
+			"esri/solve?f=json&stops=2.1,48.8;2.2,48.9&findBestSequence=true",
 			"here/routes?transportMode=taxi&origin=0,0&destination=1,1",
 			"mapbox/search/geocode/v6/forward?q=x&permanent=true",
 			"yelp/businesses/search?term=x&limit=5&limit=50",

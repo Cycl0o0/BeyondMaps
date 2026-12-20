@@ -179,7 +179,7 @@ request each service documents, less its key:
 | `yelp`, `tripadvisor` | Ratings and reviews. |
 | `accuweather` | The weather. |
 | `grok` | Topo's answers, as a stream. |
-| `transitous`, `valhalla`, `overpass` | Public transport, routes on foot and by bike, plans inside buildings: they need no key, and go by the server, which asks them in its own name. Of Overpass only the app's own question is passed on, for an area 0.3° wide at most. |
+| `transitous`, `valhalla`, `overpass` | Public transport, routes on foot and by bike, plans inside buildings: they need no key, and go by the server, which asks them in its own name. Of Overpass the app names an area, `area=<south,west,north,east>` with five decimals and 0.3° wide at most, and the server writes the one question the app has about it. |
 
 Only what the apps ask is passed on. Each door has a list of paths, and each path the list of the parameters the apps
 send with it (`RULES` in [`src/rules.ts`](src/rules.ts)):
@@ -188,8 +188,12 @@ send with it (`RULES` in [`src/rules.ts`](src/rules.ts)):
   taken as it is written: with `..` in it, or a letter or a digit written as `%xx`, it is not on the list;
 - a parameter that is not on the list, one that comes twice where the apps send it once, a value the apps never
   send, or a request without the parameter that says what it asks for is 400 `unknown_parameter`. Nothing is asked
-  and nothing is counted. The stops of a way asked of Esri are read: two to twelve points, each with a name at most,
-  which make one way;
+  and nothing is counted;
+- what a service takes at length is written by the server from what the apps say in a word. A way is asked of Esri
+  with `stops=<lon,lat>;<lon,lat>…`, two to twelve points, and `travelMode=walk` when it is on foot: the server
+  writes the stops Esri takes, each with a name in the language of `directionsLanguage` (`fr` or `en`), all of one
+  way, and Esri's own way of walking. JSON in an address is also what the firewall of a host may take for an attack
+  and stop before the server sees it;
 - a parameter that looks like a key (`key`, `apikey`, `access_token`, `token`) is dropped and the server's own is
   added;
 - where a parameter says how many are wanted (`maxLocations`, `size`), the server writes it again with the number it

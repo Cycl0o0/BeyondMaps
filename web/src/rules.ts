@@ -1,4 +1,4 @@
-import { isIndoorQuery } from "../shared/indoor.ts";
+import { indoorQuery, isIndoorArea } from "../shared/indoor.ts";
 import type { MapMaker, Product } from "../shared/products.ts";
 import { site } from "../shared/site.ts";
 
@@ -21,6 +21,12 @@ export interface Rule {
 	only?: Record<string, RegExp | ((value: string) => boolean)>;
 	/** The parameters it cannot go without: what it asks for is another thing when they are left out. */
 	needs?: string;
+	/**
+	 * What is sent on in place of what the apps write, where a service takes at length what they say in a word: null
+	 * for a name that is not sent on. The site writes it, so that it says nothing else, and so that the apps need not
+	 * put in an address what guards a site may hold for an attack and stop.
+	 */
+	sends?: (query: URLSearchParams) => Record<string, string | null>;
 	/** The parameter that says how many are asked for, each of which counts: what is counted is what is sent on. */
 	many?: { name: string; most: number };
 	/** What it counts for: fixed, or told by what is asked. */
@@ -84,36 +90,47 @@ function topoOpen(body: unknown): unknown {
 
 const number = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
+/** A stop of a way asked of Esri, as the apps write one: `lon,lat`. From two to twelve make a way. */
+const STOP = "-?\\d{1,3}(?:\\.\\d{1,8})?,-?\\d{1,2}(?:\\.\\d{1,8})?";
+const STOPS = new RegExp(`^${STOP}(?:;${STOP}){1,11}$`);
+
+/** Esri's way of walking, as `retrieveTravelModes` gives it: it is only taken whole (EsriRouting.WALKING). */
+const WALKING = {
+	attributeParameterValues: [
+		{ attributeName: "WalkTime", parameterName: "Walking Speed (km/h)", value: 5 },
+		{ attributeName: "Avoid Private Roads", parameterName: "Restriction Usage", value: "AVOID_MEDIUM" },
+		{ attributeName: "Avoid Roads Unsuitable for Pedestrians", parameterName: "Restriction Usage", value: "AVOID_HIGH" },
+		{ attributeName: "Preferred for Pedestrians", parameterName: "Restriction Usage", value: "PREFER_LOW" },
+		{ attributeName: "Walking", parameterName: "Restriction Usage", value: "PROHIBITED" },
+	],
+	description: "Follows paths and roads that allow pedestrian traffic and finds solutions that optimize travel time. The walking speed is set to 5 kilometers per hour.",
+	distanceAttributeName: "Kilometers",
+	id: "caFAgoThrvUpkFBW",
+	impedanceAttributeName: "WalkTime",
+	name: "Walking Time",
+	restrictionAttributeNames: ["Avoid Private Roads", "Avoid Roads Unsuitable for Pedestrians", "Preferred for Pedestrians", "Walking"],
+	simplificationTolerance: 2,
+	simplificationToleranceUnits: "esriMeters",
+	timeAttributeName: "WalkTime",
+	type: "WALK",
+	useHierarchy: true,
+	uturnAtJunctions: "esriNFSBAllowBacktrack",
+};
+
 /**
- * The stops of a way as the apps write them for Esri: points, each with a name, which make one way. Told apart by
- * another name they would make several, each of which is billed, and given as an address Esri would go and fetch them.
+ * A way as Esri takes it, written from the points the apps send: each a stop with a name, or its directions say
+ * "Location 2", all of one way. Written by whoever asks, stops told apart by another name would make several ways, each
+ * of which is billed, and given as an address Esri would go and find them.
  */
-function isStops(value: string): boolean {
-	let given: unknown;
-	try {
-		given = JSON.parse(value);
-	} catch {
-		return false;
-	}
-	const stops = list(given, "features");
-	return (
-		Object.keys(record(given)).join() === "features" &&
-		stops.length >= 2 &&
-		stops.length <= 12 &&
-		stops.every((stop) => {
-			const s = record(stop);
-			const at = record(s.geometry);
-			const named = record(s.attributes);
-			return (
-				Object.keys(s).every((key) => key === "geometry" || key === "attributes") &&
-				Object.keys(at).sort().join() === "x,y" &&
-				number(at.x) &&
-				number(at.y) &&
-				Object.keys(named).every((key) => key === "Name") &&
-				(named.Name === undefined || (text(named.Name) && named.Name.length <= 80))
-			);
-		})
-	);
+function esriWay(query: URLSearchParams): Record<string, string> {
+	const french = query.get("directionsLanguage") === "fr";
+	const stops = (query.get("stops") ?? "").split(";");
+	const name = (i: number): string => (i === 0 ? (french ? "votre départ" : "your start") : i === stops.length - 1 ? (french ? "votre destination" : "your destination") : french ? `l'étape ${i}` : `stop ${i}`);
+	const features = stops.map((stop, i) => {
+		const [x, y] = stop.split(",").map(Number);
+		return { geometry: { x, y }, attributes: { Name: name(i) } };
+	});
+	return { stops: JSON.stringify({ features }), ...(query.has("travelMode") ? { travelMode: JSON.stringify(WALKING) } : {}) };
 }
 
 /** A search as the apps ask TomTom for one: so many places, for these words, around here. */
@@ -251,7 +268,8 @@ const RULES: Record<Service, Rule[]> = {
 		// One way from a stop to the next, in the order they are given.
 		{
 			method: "GET", path: /^solve$/, to: () => "https://route-api.arcgis.com/arcgis/rest/services/World/Route/NAServer/Route_World/solve", product: "EsriRoutes",
-			query: "f stops returnDirections returnRoutes returnStops outputLines outSR directionsLanguage directionsLengthUnits directionsOutputType startTime travelMode", only: { f: /^json$/, stops: isStops }, needs: "stops",
+			query: "f stops returnDirections returnRoutes returnStops outputLines outSR directionsLanguage directionsLengthUnits directionsOutputType startTime travelMode",
+			only: { f: /^json$/, stops: STOPS, travelMode: /^walk$/, directionsLanguage: /^(?:fr|en)$/ }, needs: "stops", sends: esriWay,
 		},
 		{ method: "GET", path: /^at-point$/, to: ESRI_HEIGHT, query: "lon lat", product: "EsriElevation" },
 		{ method: "POST", path: /^at-many-points$/, to: ESRI_HEIGHT, product: "EsriElevation", shape: (body) => ({ f: "json", coordinates: points(body) }), cost: (body) => points(body).length },
@@ -282,7 +300,12 @@ const RULES: Record<Service, Rule[]> = {
 	],
 	valhalla: [{ method: "POST", path: /^route$/, to: () => "https://valhalla1.openstreetmap.de/route", product: "Valhalla", shape: valhallaWay }],
 	// OpenStreetMap's plans inside buildings, from Overpass's public servers: the main one, then others when it is full.
-	overpass: [{ method: "GET", path: /^(main|mailru|kumi|coffee)$/, to: (m) => OVERPASS[m[1]!]!, query: "data", only: { data: isIndoorQuery }, product: "Overpass", keep: 24 * 60 * 60 }],
+	overpass: [
+		{
+			method: "GET", path: /^(main|mailru|kumi|coffee)$/, to: (m) => OVERPASS[m[1]!]!, query: "area", only: { area: isIndoorArea }, needs: "area",
+			sends: (query) => ({ area: null, data: indoorQuery(query.get("area") ?? "") }), product: "Overpass", keep: 24 * 60 * 60,
+		},
+	],
 	grok: [
 		{
 			method: "POST", path: /^v1\/responses$/, to: () => "https://api.x.ai/v1/responses", product: "Grok", stream: true,

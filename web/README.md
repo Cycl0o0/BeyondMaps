@@ -192,6 +192,13 @@ Cloudflare says they are taken.
 `maps.secrets.json` holds the keys and what the password left behind to be recognised by, not the password itself. Git
 ignores it. Keep it: every deployment uses it.
 
+If your zone has a firewall in front of the site, look at what it stops. A rule set against attacks can take a
+question for one, and answers in the site's place with a page of its own (403): the apps then say a service refuses.
+The site already writes for itself what such rules stop most often, the indoor plans asked of Overpass and the stops
+of a route asked of Esri, so that neither travels in an address. What people write to Topo is theirs, and a message
+that looks like an attack may be stopped all the same. Leaving `/api/maps/` of the site's host out of those rules is
+yours to decide: the site checks every request there against its own list before it passes anything on.
+
 To update the site later:
 
 ```sh

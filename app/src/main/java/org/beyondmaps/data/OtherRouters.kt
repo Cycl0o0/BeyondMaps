@@ -473,7 +473,10 @@ class EsriRouting(private val http: Http, private val quota: Quota, private val 
         if (request.mode == TravelMode.Cycle || request.mode == TravelMode.Transit || request.avoid.isNotEmpty()) throw ServiceException(Failure.BadRequest, EsriPlaces.NAME)
         quota.spend(Product.EsriRoutes)
         val french = request.language.startsWith("fr")
-        val stops = buildJsonObject {
+        // A site is given the points alone: it writes them out as Esri takes them, with its way of walking
+        // (web/src/rules.ts). Written whole in an address, what guards a site may take them for an attack and stop them.
+        val through = key == Doors.KEY
+        val stops = if (through) request.stops.joinToString(";") { it.lonLat() } else buildJsonObject {
             putJsonArray("features") {
                 request.stops.forEachIndexed { i, p ->
                     addJsonObject {
@@ -489,16 +492,16 @@ class EsriRouting(private val http: Http, private val quota: Quota, private val 
                     }
                 }
             }
-        }
+        }.toString()
         val start = when (val t = request.timing) {
             is Timing.DepartAt -> "${t.at.toEpochMilli()}"
             else -> "now"
         }
         val answer = http.esri(key, "https://route-api.arcgis.com/arcgis/rest/services/World/Route/NAServer/Route_World/solve", mapOf(
-            "f" to "json", "stops" to stops.toString(), "returnDirections" to "true", "returnRoutes" to "true", "returnStops" to "false",
+            "f" to "json", "stops" to stops, "returnDirections" to "true", "returnRoutes" to "true", "returnStops" to "false",
             "outputLines" to "esriNAOutputLineTrueShape", "outSR" to "4326", "directionsLanguage" to if (french) "fr" else "en",
             "directionsLengthUnits" to "esriNAUKilometers", "directionsOutputType" to "esriDOTComplete", "startTime" to start,
-            "travelMode" to if (request.mode == TravelMode.Walk) WALKING else null,
+            "travelMode" to if (request.mode != TravelMode.Walk) null else if (through) "walk" else WALKING,
         ))
         return parse(answer, request.mode)
     }
