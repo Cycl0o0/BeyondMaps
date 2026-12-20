@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="color-scheme" content="light dark" />
+		<!-- The build writes the colors of the site's theme here (vite.config.ts). -->
+		<meta name="theme-color" content="theme:light.fill" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="theme:dark.fill" media="(prefers-color-scheme: dark)" />
+		<meta property="og:title" content="Une invitation · An invitation" />
+		<meta property="og:description" content="À ouvrir sur le téléphone Android qui partagera sa position. · To open on the Android phone that will share its position." />
+		<title>BeyondMaps</title>
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="preload" href="/shared/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="/open/join.css" />
+		<script type="module" src="/open/join.ts"></script>
+	</head>
+	<body>
+		<main class="sheet">
+			<img src="/icon.svg" alt="" width="62" height="62" />
+			<h1 class="title" id="title"></h1>
+			<p class="body soft" id="about"></p>
+			<div class="actions" id="actions" hidden>
+				<a class="action first tap" id="open"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></a>
+				<button type="button" class="action tap" id="copy"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></button>
+			</div>
+			<ol class="steps" id="steps" hidden></ol>
+			<p class="small soft secret" id="secret" hidden></p>
+			<noscript><p class="body">BeyondMaps a besoin de JavaScript. · BeyondMaps needs JavaScript.</p></noscript>
+		</main>
+		<p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+	</body>
+</html>

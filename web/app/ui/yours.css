@@ -1,0 +1,216 @@
+.yours-head {
+	margin-top: 14px;
+}
+.yours-text {
+	padding: 4px 18px;
+}
+.yours-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 8px 18px;
+}
+.yours-about {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 20px 18px;
+	white-space: pre-line;
+}
+
+/* ----- the themes ----- */
+
+.colors {
+	padding: 8px 18px;
+}
+.colors-flags {
+	margin-top: 12px;
+}
+/* Three in a row at least, more where there is room. */
+.swatches {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100px, calc((100% - 12px) / 3)), 1fr));
+	gap: 6px;
+	margin-top: 8px;
+}
+.swatch {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	padding: 9px 2px;
+	border: 2px solid transparent;
+	border-radius: var(--corner-button);
+}
+.swatch[aria-checked="true"] {
+	border-color: var(--tint);
+	background: var(--fill);
+}
+.swatch-name {
+	max-width: 100%;
+}
+.swatch[aria-checked="true"] .swatch-name {
+	color: var(--text);
+}
+.swatch-look {
+	display: block;
+	flex: none;
+}
+.swatch-gap {
+	fill: var(--card);
+}
+.swatch-edge {
+	fill: none;
+	stroke: var(--line);
+}
+.vault-notice {
+	margin-top: 10px;
+	margin-bottom: 6px;
+}
+.saved-none {
+	margin-top: 6px;
+}
+.row-word {
+	flex: none;
+	padding: 15px 12px;
+	margin-right: -8px;
+	border-radius: var(--corner-pill);
+	color: var(--tint);
+}
+.saved-edit {
+	margin-right: 18px;
+}
+
+/* ----- the map ----- */
+
+.views {
+	display: flex;
+	gap: 8px;
+	padding: 4px 14px;
+}
+.view {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 84px;
+	padding: 12px 4px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	text-align: center;
+}
+.view .icon {
+	color: var(--tint);
+}
+.view .label {
+	max-width: 100%;
+}
+.view[aria-checked="true"],
+.view[aria-checked="true"] .icon {
+	background: var(--action);
+	color: var(--on-action);
+}
+.bases {
+	margin: 0 14px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	overflow: hidden;
+}
+.base {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	min-height: 54px;
+	padding: 8px 16px;
+}
+.base:disabled {
+	opacity: 0.6;
+}
+.base:focus-visible {
+	outline-offset: -3px;
+	border-radius: var(--corner-group);
+}
+.base-stripe {
+	flex: none;
+	width: 26px;
+	height: 17px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: var(--stripe);
+}
+.base-check {
+	color: var(--tint);
+}
+.map-buildings {
+	margin-top: 8px;
+}
+
+/* ----- services ----- */
+
+.no-key {
+	color: var(--closed);
+}
+.counter {
+	padding: 6px 18px;
+}
+.counter-words {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+/* The figures stay whole: it is the name that goes on to a second line. */
+.counter-words .figures {
+	flex: none;
+	text-align: end;
+}
+.counter-words [data-late] {
+	color: var(--late);
+}
+.counter-track {
+	height: 4px;
+	margin-top: 5px;
+	border-radius: 2px;
+	background: var(--fill);
+	overflow: hidden;
+}
+.counter-bar {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--mark);
+}
+.counter-bar[data-late] {
+	background: var(--late);
+}
+
+/* ----- questions ----- */
+
+.dialog-text {
+	margin-top: 12px;
+}
+.dialog-name {
+	display: block;
+	width: 100%;
+	margin-top: 16px;
+	padding: 16px;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	caret-color: var(--tint);
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.incident {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 0 18px;
+}
+.incident-delay {
+	color: var(--late);
+}

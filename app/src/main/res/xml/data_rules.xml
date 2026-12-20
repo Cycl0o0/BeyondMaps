@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Places never go to a backup in the cloud; moving to another phone by cable or Wi-Fi takes the saved ones and the history along. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" /><exclude domain="file" /><exclude domain="sharedpref" /><exclude domain="database" /><exclude domain="external" /></cloud-backup>
+    <device-transfer><include domain="file" path="saved.json" /><include domain="file" path="portrait.webp" /><include domain="sharedpref" path="settings.xml" /><include domain="database" path="history.db" /><include domain="database" path="history.db-wal" /></device-transfer>
+</data-extraction-rules>

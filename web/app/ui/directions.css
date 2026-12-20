@@ -1,0 +1,554 @@
+/* ----- the four ways to go ----- */
+
+.modes {
+	display: flex;
+	gap: 4px;
+	margin: 0 14px 10px;
+	padding: 4px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+}
+.mode {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 8px 0;
+	border-radius: var(--corner-button);
+}
+.mode[aria-checked="true"] {
+	background: var(--action);
+	color: var(--on-action);
+}
+.mode-time {
+	color: var(--soft);
+	font-weight: 600;
+	font-feature-settings: "tnum";
+	white-space: nowrap;
+}
+.mode[aria-checked="true"] .mode-time {
+	color: var(--on-action);
+}
+
+/* ----- the stops ----- */
+
+.stops {
+	display: flex;
+	align-items: center;
+	margin: 0 14px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	overflow: hidden;
+}
+.stops-list {
+	flex: 1;
+	min-width: 0;
+}
+.stops-swap {
+	margin-right: 4px;
+}
+.stop {
+	display: flex;
+	align-items: center;
+}
+.stop-name {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	min-height: 48px;
+	padding: 0 4px 0 16px;
+}
+.stop-name:focus-visible {
+	outline-offset: -3px;
+	border-radius: var(--corner-group);
+}
+.stop-add {
+	min-height: 46px;
+	color: var(--tint);
+}
+.stop-mark {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	color: var(--tint);
+}
+.stop-dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--soft);
+}
+.stop-mark[data-end] .stop-dot {
+	width: 12px;
+	height: 12px;
+	background: var(--mark);
+}
+.stop-name [data-missing] {
+	color: var(--soft);
+}
+
+.options {
+	padding: 10px 14px;
+}
+
+/* ----- routes ----- */
+
+.routes-waiting {
+	margin-top: 10px;
+}
+.routes-failed {
+	margin-top: 12px;
+}
+.routes-by {
+	padding: 14px 18px;
+}
+
+.route {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-right: 14px;
+}
+.route[data-chosen],
+.trip[data-chosen] {
+	background: color-mix(in srgb, var(--fill) 55%, transparent);
+}
+.route-words {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	padding: 12px 0 12px 18px;
+}
+.route-words:focus-visible,
+.trip:focus-visible,
+.step:focus-visible,
+.walk-part:focus-visible,
+.run-stop:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+.route-time {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.conditions {
+	font-weight: 600;
+}
+
+.opinions,
+.hills {
+	padding: 14px 18px 0;
+}
+.opinion {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 5px 0;
+}
+.opinion-who {
+	width: 74px;
+}
+.opinion-time {
+	width: 84px;
+	font-weight: 600;
+}
+.opinion-way {
+	color: var(--soft);
+}
+.opinion [data-late] {
+	color: var(--late);
+}
+.opinion-way {
+	flex: 1;
+}
+.opinion-other {
+	color: var(--late);
+}
+/* The frame of a service without a stripe of its own: Valhalla, Transitous. */
+.stripes-blank {
+	flex: none;
+	width: 22px;
+	height: 18px;
+	margin-right: 5px;
+	border: 1px solid var(--line);
+	border-radius: 3px;
+}
+.hills {
+	padding-top: 16px;
+}
+.hills .chart {
+	margin-top: 6px;
+}
+.hills-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.hills-climb {
+	white-space: pre;
+}
+
+/* ----- steps ----- */
+
+.step {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	min-height: 60px;
+	padding: 9px 18px;
+}
+.glyph {
+	flex: none;
+	overflow: visible;
+	fill: none;
+	stroke: var(--tint);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.glyph-faint {
+	opacity: 0.38;
+}
+.glyph-filled,
+.glyph text {
+	fill: var(--tint);
+	stroke: none;
+}
+.glyph text {
+	font-size: 24px;
+	font-weight: 700;
+}
+.steps-notices {
+	margin-top: 10px;
+}
+
+/* ----- trips ----- */
+
+.trip {
+	display: block;
+	width: 100%;
+	padding: 12px 18px;
+}
+.trip-head {
+	display: flex;
+	align-items: center;
+}
+.trip-times {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+.trip-next {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	max-width: 170px;
+}
+.trip-from {
+	max-width: 100%;
+}
+.trip-lines {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 8px 0 10px;
+}
+.trip-walk {
+	display: flex;
+	align-items: center;
+}
+
+.trip-line {
+	flex: none;
+	align-self: stretch;
+	width: 24px;
+	display: grid;
+	place-items: center;
+}
+.trip-end {
+	display: flex;
+	align-items: center;
+	padding: 10px 18px;
+}
+.trip-end-time {
+	width: 56px;
+	font-weight: 700;
+}
+.trip-end-icon {
+	color: var(--tint);
+}
+.trip-end-name {
+	padding-left: 10px;
+}
+.trip-by {
+	padding: 12px 18px;
+}
+
+.walk-part {
+	display: flex;
+	width: 100%;
+	padding: 0 18px;
+}
+.walk-time {
+	width: 56px;
+	padding: 14px 0;
+}
+/* Dots, four pixels wide and nine apart. */
+.walk-dots {
+	margin: 2px 0;
+	background: radial-gradient(circle at center, var(--soft) 2px, transparent 2.5px) center 0 / 24px 9px repeat-y;
+}
+.walk-words {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 14px 0 14px 10px;
+}
+
+.ride {
+	display: flex;
+	padding: 0 18px;
+}
+.ride-times {
+	flex: none;
+	width: 56px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 9px 0;
+}
+.ride-from {
+	display: flex;
+	flex-direction: column;
+}
+.ride-leaves {
+	font-weight: 700;
+}
+/* The line, from one stop to the other: a ring at each end. */
+.ride-line {
+	position: relative;
+}
+.ride-line::before,
+.run-line::before {
+	content: "";
+	position: absolute;
+	left: 8px;
+	top: 19px;
+	bottom: 19px;
+	width: 8px;
+	background: var(--line-color, var(--other));
+}
+.ride-line::after,
+.run-line::after {
+	content: "";
+	position: absolute;
+	inset: 11px 4px;
+	background:
+		radial-gradient(circle, var(--always-light) 3.7px, var(--line-color, var(--other)) 4.3px 7.6px, transparent 8.2px) center top / 16px 16px no-repeat,
+		radial-gradient(circle, var(--always-light) 3.7px, var(--line-color, var(--other)) 4.3px 7.6px, transparent 8.2px) center bottom / 16px 16px no-repeat;
+}
+.ride-words {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 7px 0 7px 10px;
+	border-radius: var(--corner-badge);
+}
+.ride-on {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 0;
+}
+.ride-live {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--open);
+}
+.ride-live[data-look="late"] {
+	color: var(--late);
+}
+.ride-stops {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 0;
+}
+.ride-stop {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 3px 0;
+}
+.ride-to {
+	padding-top: 6px;
+}
+
+/* ----- one vehicle's run ----- */
+
+.run-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 8px 8px 18px;
+}
+.run-title {
+	flex: 1;
+	min-width: 0;
+}
+.run-stop {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	padding: 0 18px;
+}
+.run-stop[data-past] {
+	color: var(--soft);
+}
+.run-time {
+	width: 56px;
+	padding: 12px 0;
+}
+.run-line {
+	position: relative;
+}
+.run-line::before {
+	top: 0;
+	bottom: 0;
+}
+.run-line[data-first]::before {
+	top: 50%;
+}
+.run-line[data-last]::before {
+	bottom: 50%;
+}
+.run-line::after {
+	inset: 0 5px;
+	background: radial-gradient(circle, var(--always-light) 3.2px, var(--line-color, var(--other)) 3.8px 6.6px, transparent 7.2px) center / 14px 14px no-repeat;
+}
+.run-name {
+	padding-left: 10px;
+}
+
+/* ----- menus and questions ----- */
+
+.menu-place {
+	flex: none;
+	display: inline-flex;
+}
+.menu {
+	position: fixed;
+	inset: auto;
+	min-width: 180px;
+	max-width: 320px;
+	margin: 0;
+	padding: 8px 0;
+	border: 0;
+	border-radius: var(--corner-button);
+	background: var(--card);
+	color: var(--text);
+	box-shadow: var(--shadow-message), 0 0 0 1px var(--line);
+	overflow: hidden auto;
+}
+.menu:popover-open {
+	animation: menu-in 0.12s var(--ease);
+}
+@keyframes menu-in {
+	from {
+		opacity: 0;
+		transform: scale(0.92);
+	}
+}
+.menu-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 48px;
+	padding: 8px 16px;
+}
+.menu-item:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+.menu-text {
+	flex: 1;
+}
+.menu-check {
+	color: var(--tint);
+}
+
+.dialog {
+	width: min(440px, calc(100vw - 32px));
+	max-height: calc(100dvh - 32px);
+	margin: auto;
+	border: 0;
+	border-radius: var(--corner-card);
+	background: var(--card);
+	color: var(--text);
+	box-shadow: var(--shadow-card);
+}
+.dialog[open] {
+	animation: grow 0.18s var(--ease);
+}
+.dialog::backdrop {
+	background: rgb(0 0 0 / 0.32);
+}
+[data-theme="dark"] .dialog::backdrop {
+	background: rgb(0 0 0 / 0.55);
+}
+.dialog-inside {
+	padding: 24px;
+}
+.dialog-days {
+	margin: 16px -24px 6px;
+	padding: 0 24px;
+}
+.dialog-time {
+	display: block;
+	width: 100%;
+	min-height: 72px;
+	margin-top: 10px;
+	padding: 0 20px;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	text-align: center;
+	user-select: text;
+}
+.dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 22px;
+}
+.dialog-button {
+	min-height: 48px;
+	padding: 12px 16px;
+	border-radius: var(--corner-pill);
+	color: var(--tint);
+}
+.dialog-button[data-grave] {
+	color: var(--closed);
+}
+
+/* By bike, the quiet way: a leaf in the green of what is open. */
+.route-quiet {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--open);
+}

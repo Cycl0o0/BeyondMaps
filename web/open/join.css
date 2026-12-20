@@ -1,0 +1,106 @@
+/* An invitation, on the card of the app, alone on the ground as the page that asks for the password. */
+@import "../shared/base.css";
+
+body {
+	display: grid;
+	place-items: center;
+	min-height: 100dvh;
+	padding: 24px 8px max(24px, env(safe-area-inset-bottom));
+	background: var(--fill);
+}
+
+.sheet {
+	width: min(392px, 100%);
+	padding: 26px 18px 22px;
+	border-radius: var(--corner-card);
+	background: var(--card);
+	box-shadow: 0 7px 21px rgb(0 0 0 / 0.3);
+}
+
+/* The icon may end in the color of the card: it needs its edge. */
+.sheet img {
+	border-radius: 50%;
+	box-shadow: 0 0 0 1.5px var(--line);
+}
+
+.soft {
+	color: var(--soft);
+}
+
+.sheet h1 {
+	margin-top: 16px;
+	text-wrap: balance;
+}
+
+.sheet #about {
+	margin-top: 6px;
+	text-wrap: pretty;
+}
+
+.actions {
+	display: flex;
+	gap: 8px;
+	margin: 18px -4px 0;
+}
+
+.action {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 3px;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: 62px;
+	padding: 9px 6px;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	color: var(--tint);
+	text-align: center;
+}
+
+.action.first {
+	background: var(--action);
+	color: var(--on-action);
+}
+
+.action svg {
+	width: 22px;
+	height: 22px;
+	fill: currentColor;
+}
+
+/* Numbered: one is done after the other. */
+.steps {
+	display: grid;
+	gap: 12px;
+	margin: 18px -4px 0;
+	padding: 14px 16px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	counter-reset: step;
+}
+
+.steps li {
+	display: flex;
+	gap: 12px;
+	font-size: 14px;
+	line-height: 21px;
+	counter-increment: step;
+}
+
+.steps li::before {
+	content: counter(step);
+	flex: none;
+	width: 22px;
+	color: var(--tint);
+	font-size: 17px;
+	font-weight: 700;
+	font-feature-settings: "tnum";
+	text-align: center;
+}
+
+.secret {
+	margin-top: 16px;
+	text-wrap: pretty;
+}

@@ -1,0 +1,131 @@
+.home-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 10px 4px 14px;
+}
+
+.search-pill {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	height: 50px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+}
+.search-open {
+	flex: 1;
+	min-width: 0;
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-left: 16px;
+	border-radius: var(--corner-pill);
+	color: var(--soft);
+}
+.search-hint {
+	font-weight: 400;
+}
+
+.speak[data-on] .disc {
+	color: var(--on-action);
+	background: var(--action);
+	animation: breathe 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.me {
+	flex: none;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+}
+
+.home-favorites {
+	margin-top: 6px;
+}
+.home-notice {
+	margin-top: 18px;
+}
+.home-recents {
+	margin-top: 16px;
+}
+
+.phone-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: calc(100% - 28px);
+	min-height: 60px;
+	margin: 6px 14px 0;
+	padding: 8px 16px 8px 12px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+}
+.phone-row .icon-disc[data-look="soft"] {
+	background: var(--card);
+}
+
+.favorites {
+	display: flex;
+	padding: 0 10px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.favorite {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 88px;
+	padding: 8px 3px;
+	border-radius: var(--corner-button);
+	text-align: center;
+}
+.favorite .label {
+	margin-top: 7px;
+	max-width: 100%;
+}
+.favorite .small {
+	max-width: 100%;
+}
+.favorite:focus-visible {
+	outline-offset: -2px;
+}
+
+.board {
+	margin-top: 16px;
+}
+.board-waiting {
+	margin-top: 18px;
+}
+.board-name {
+	width: 180px;
+	height: 20px;
+	margin: 0 18px 8px;
+}
+
+/* The cross of a recent search shows to a mouse on its line, and to the keyboard. */
+.recent {
+	position: relative;
+}
+.recent-away {
+	position: absolute;
+	right: 6px;
+	opacity: 0;
+}
+.recent-away:focus-visible {
+	opacity: 1;
+}
+@media (hover: hover) {
+	.recent:hover .recent-away {
+		opacity: 1;
+	}
+	.recent:hover .list-row {
+		padding-right: 56px;
+	}
+}
+.phone-away {
+	margin-top: 10px;
+}

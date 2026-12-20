@@ -1,0 +1,228 @@
+/* The ground of every page: the colors, the typeface and the sizes of text of the app (ui/theme/Theme.kt). 1 dp is 1 px. */
+@import "./generated/tokens.css";
+
+@font-face {
+	font-family: "Bricolage Grotesque";
+	src: url("./fonts/bricolage.woff2") format("woff2");
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+:root {
+	--corner-card: 32px;
+	--corner-group: 22px;
+	--corner-button: 18px;
+	--corner-badge: 8px;
+	--corner-pill: 9999px;
+}
+
+html {
+	height: 100%;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	min-height: 100%;
+	background: var(--card);
+	color: var(--text);
+	font-family: "Bricolage Grotesque", system-ui, sans-serif;
+	/* The optical size is the role's, not the size's: open in small text, tight in large figures. */
+	font-optical-sizing: none;
+	font-variation-settings: "opsz" 14;
+	font-size: 16px;
+	line-height: 23px;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	-webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+button,
+input {
+	font: inherit;
+	font-variation-settings: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	text-align: inherit;
+}
+
+button {
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+button:disabled {
+	cursor: default;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+ul,
+ol {
+	list-style: none;
+}
+
+/* ----- sizes of text ----- */
+
+.huge {
+	font-size: 50px;
+	line-height: 50px;
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	font-variation-settings: "opsz" 48;
+	font-feature-settings: "tnum";
+}
+
+.number {
+	font-size: 32px;
+	line-height: 36px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	font-variation-settings: "opsz" 48;
+	font-feature-settings: "tnum";
+}
+
+.title {
+	font-size: 27px;
+	line-height: 31px;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	font-variation-settings: "opsz" 24;
+}
+
+.minutes {
+	font-size: 23px;
+	line-height: 27px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	font-variation-settings: "opsz" 24;
+	font-feature-settings: "tnum";
+}
+
+.heading {
+	font-size: 20px;
+	line-height: 25px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	font-variation-settings: "opsz" 24;
+}
+
+.row {
+	font-size: 17px;
+	line-height: 22px;
+	font-weight: 500;
+}
+
+.strong {
+	font-size: 17px;
+	line-height: 22px;
+	font-weight: 700;
+}
+
+.body {
+	font-size: 16px;
+	line-height: 23px;
+	font-weight: 400;
+}
+
+.small {
+	font-size: 14px;
+	line-height: 19px;
+	font-weight: 400;
+}
+
+.label {
+	font-size: 14px;
+	line-height: 18px;
+	font-weight: 600;
+}
+
+.figures {
+	font-size: 15px;
+	line-height: 20px;
+	font-weight: 500;
+	font-feature-settings: "tnum";
+}
+
+/* ----- what is touched ----- */
+
+/* The app answers a finger with a ripple; here the ground lights up, and the keyboard gets a ring of the theme's accent. */
+.tap {
+	position: relative;
+	isolation: isolate;
+	cursor: pointer;
+}
+
+.tap::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+	background: currentColor;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.12s ease-out;
+}
+
+@media (hover: hover) {
+	.tap:hover::after {
+		opacity: 0.06;
+	}
+}
+
+.tap:active::after {
+	opacity: 0.12;
+}
+
+.tap:disabled::after {
+	opacity: 0;
+}
+
+:focus {
+	outline: none;
+}
+
+:focus-visible {
+	outline: 2px solid var(--tint);
+	outline-offset: 2px;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

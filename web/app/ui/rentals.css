@@ -1,0 +1,127 @@
+/* Shared bikes, scooters and cars, and what a way emits (ui/RentalsUi.kt, ui/EmissionsUi.kt). */
+
+.icon-disc[data-look="ride"] {
+	background: var(--black);
+	color: var(--always-light);
+}
+
+.rentals-near {
+	margin-top: 16px;
+}
+.rentals-by {
+	padding: 14px 18px;
+}
+.rental-fleet {
+	padding-top: 8px;
+}
+.rental-note {
+	padding: 6px 18px;
+}
+
+/* Under each route: its grams, green when it is the one of the list that emits least. */
+.emission-line {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 3px;
+	color: var(--soft);
+}
+.emission-line[data-least] {
+	color: var(--open);
+}
+.trip .emission-line {
+	margin-top: 8px;
+}
+
+/* The greener way, over the drives, and the awareness message under them: groups of the card. */
+.greener,
+.awareness {
+	display: flex;
+	width: calc(100% - 28px);
+	margin: 6px 14px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	text-align: start;
+	color: var(--text);
+}
+.greener {
+	align-items: center;
+	gap: 12px;
+	min-height: 60px;
+	padding: 12px 16px;
+}
+.greener > .icon:first-child,
+.awareness > .icon:first-child {
+	flex: none;
+	color: var(--open);
+}
+.awareness {
+	align-items: flex-start;
+	gap: 12px;
+	margin-top: 10px;
+	margin-bottom: 10px;
+	padding: 14px 16px 6px;
+}
+.awareness > .icon:first-child {
+	margin-top: 2px;
+}
+.awareness .list-words {
+	display: flex;
+	flex-direction: column;
+}
+.awareness-here {
+	margin-top: 6px;
+}
+.awareness-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 40px;
+	color: var(--tint);
+}
+.emissions-credit {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 48px;
+	padding: 0 18px;
+	text-align: start;
+}
+.emissions-credit span {
+	flex: 1;
+}
+
+/* The ways of going, their grams to scale: the one shown in the accent, a dot for none. */
+.emission-ways {
+	padding: 6px 18px;
+}
+.emission-way {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	color: var(--soft);
+}
+.emission-way[data-on] {
+	color: var(--text);
+}
+.emission-track {
+	flex: 1;
+}
+.emission-bar {
+	display: block;
+	height: 10px;
+	border-radius: 4px;
+	background: var(--absent);
+}
+.emission-way[data-on] .emission-bar {
+	background: var(--mark);
+}
+.emission-value {
+	width: 72px;
+	text-align: end;
+}
+.emission-how {
+	padding: 10px 18px 0;
+}

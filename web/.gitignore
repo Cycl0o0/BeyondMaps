@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.cloudflare/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+*.log
+.DS_Store
+
+# What the deployment is given: the hash of the password and the keys of the services
+*.secrets.json
+.admin-key
+*.invite
+
+# Whose site this is: copy site.example.json (README.md)
+/site.json
+
+# The owner's picture, and whatever else is put beside it for one site only
+/public/*
+!/public/app/
+!/public/robots.txt
+
+# HERE's map style, fetched with your own key and not this project's to hand on (../licenses/here-berlin.txt)
+/public/app/here/berlin-*.json

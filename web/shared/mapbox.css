@@ -1,0 +1,78 @@
+/* Mapbox's library, and what it writes on its map, dressed as the rest: in the app and on the page of a live position. The
+   page says where the logo and the notice go (--credit-left, --credit-bottom): beside what covers the map, never under. */
+@import "mapbox-gl/mapbox-gl.css";
+
+.mapboxgl-map {
+	font: inherit;
+}
+.mapboxgl-canvas:focus-visible {
+	outline-offset: -3px;
+}
+.mapboxgl-ctrl-bottom-left {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	left: var(--credit-left, 14px);
+	bottom: var(--credit-bottom, 6px);
+	z-index: 1;
+	transition: bottom 0.2s var(--ease, ease-out);
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl {
+	margin: 0;
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib {
+	order: 1;
+}
+.mapboxgl-ctrl-bottom-left a.mapboxgl-ctrl-logo {
+	margin: 0 -3px 0 0;
+}
+/* Another maker's map is being drawn. */
+[data-foreign] .mapboxgl-ctrl-bottom-left {
+	display: none;
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib.mapboxgl-compact {
+	min-height: 24px;
+	margin: 6px 0 0;
+	padding: 2px 24px 2px 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--text);
+	font-size: 11px;
+	line-height: 20px;
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib.mapboxgl-compact-show {
+	padding: 2px 8px 2px 28px;
+	background: var(--card);
+}
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib.mapboxgl-compact-show a {
+	color: var(--text);
+}
+/* The i in its ring, as the phone draws it. */
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib-button,
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib.mapboxgl-compact-show .mapboxgl-ctrl-attrib-button {
+	top: 0;
+	left: 0;
+	right: auto;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: none;
+	color: color-mix(in srgb, var(--always-dark) 60%, transparent);
+}
+[data-theme="dark"] .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl-attrib .mapboxgl-ctrl-attrib-button {
+	color: color-mix(in srgb, var(--always-light) 80%, transparent);
+}
+.mapboxgl-ctrl-attrib-button .mapboxgl-ctrl-icon {
+	display: none;
+}
+.mapboxgl-ctrl-attrib-button::before {
+	content: "i";
+	position: absolute;
+	inset: 3px;
+	border: 1.5px solid currentColor;
+	border-radius: 50%;
+	font-size: 12px;
+	line-height: 15px;
+	font-weight: 700;
+	text-align: center;
+}

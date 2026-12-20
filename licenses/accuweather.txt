@@ -1,0 +1,36 @@
+AccuWeather
+
+The weather in BeyondMaps comes from AccuWeather's APIs (https://developer.accuweather.com), under its terms of use:
+https://developer.accuweather.com/documentation/terms-of-use
+
+The AccuWeather name and logo are trademarks of AccuWeather, Inc. The terms ask: "Developer shall attribute
+AccuWeather by name and using AccuWeather brand logo as the source of the API Data."
+
+The logo is AccuWeather's artwork, under its brand guidelines
+(https://developer.accuweather.com/documentation/brand-guidelines). This project's license does not cover it: it is
+here only so that the app can name the source of the weather the way the terms ask, and gives nobody a right to use
+it for anything else.
+
+Its files are the ones AccuWeather hands out, unchanged:
+- web/app/ui/accuweather/AW_RGB_R.svg and AW_White_R.svg, the logo in a line;
+- web/app/ui/accuweather/AW_Stacked_RGB_R.svg and AW_Stacked_White_R.svg, the stacked logo;
+- app/src/main/res/drawable/aw_rgb_r.xml, aw_white_r.xml, aw_stacked_rgb_r.xml and aw_stacked_white_r.xml: the same
+  four, their paths and colors copied as they are into the form Android draws.
+
+How it is shown, in ui/WeatherUi.kt on the phone and web/app/ui/weather.tsx on the web, linked to
+https://www.accuweather.com:
+- in color on a light ground and in white on a dark one, never recolored, cropped or redrawn;
+- in a line beside the title of the weather's panel, 114 wide (the guidelines keep this drawing for 110 and more),
+  with half the height of its sun left clear around it;
+- stacked where a line has no room, 40 wide (the least the guidelines allow), with a quarter of the width of its sun
+  left clear: on the map, at the end of a row and, on a narrow screen, beside the title.
+
+What the terms ask of the app and of its web version, and where it is kept:
+- its logo with its link on every screen that shows the data (ui/WeatherUi.kt; web/app/ui/weather.tsx);
+- the data shown as given, its links unchanged (data/Weather.kt; web/app/data/weather.ts);
+- nothing kept past two weeks: a place's key thirteen days, the rest an hour at most (data/Weather.kt). On the web
+  the server keeps nothing and tells the browser those same durations (web/src/maps.ts), and nothing is written
+  outside the browser's own cache;
+- no other weather beside it;
+- nothing of it given to an AI model: Topo shows it and is told nothing of it (ui/AskModel.kt and
+  web/app/core/ask.ts, skyShown).

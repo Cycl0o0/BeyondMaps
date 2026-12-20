@@ -1,0 +1,108 @@
+.search-head {
+	display: flex;
+	align-items: center;
+	padding: 0 6px 8px 14px;
+}
+.search-typing {
+	gap: 10px;
+	padding-left: 16px;
+}
+.search-typing:focus-within {
+	outline: 2px solid transparent;
+}
+.search-input {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	caret-color: var(--tint);
+	user-select: text;
+	-webkit-user-select: text;
+}
+.search-input::placeholder {
+	color: var(--soft);
+	font-weight: 400;
+	opacity: 1;
+}
+/* The caret says where one writes; a ring around it would say it twice. */
+.search-input:focus-visible {
+	outline: none;
+}
+.search-cancel {
+	flex: none;
+	padding: 15px 12px;
+	border-radius: var(--corner-pill);
+	color: var(--tint);
+	font-size: 16px;
+	line-height: 18px;
+	font-weight: 600;
+}
+
+/* The line the arrows reached. */
+.list-row[data-active] {
+	background: var(--fill);
+	box-shadow: inset 3px 0 0 var(--tint);
+}
+
+.head-word {
+	flex: none;
+	padding: 10px;
+	border-radius: var(--corner-pill);
+	color: var(--tint);
+}
+.search-nearby {
+	margin-top: 4px;
+}
+.search-recents {
+	margin-top: 10px;
+}
+
+.categories {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	padding: 0 8px;
+}
+.category {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 0;
+	border-radius: var(--corner-button);
+}
+.category .small {
+	max-width: 100%;
+}
+
+.notice-first {
+	margin-top: 8px;
+}
+
+.results-choices {
+	padding: 0 18px 8px;
+}
+
+.asked {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 18px;
+}
+.asked p {
+	white-space: pre-line;
+}
+
+.hours-line {
+	display: block;
+}
+.state {
+	font-weight: 600;
+}
+.state[data-look="open"] {
+	color: var(--open);
+}
+.state[data-look="late"] {
+	color: var(--late);
+}
+.state[data-look="closed"] {
+	color: var(--closed);
+}

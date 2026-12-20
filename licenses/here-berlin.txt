@@ -1,0 +1,11 @@
+HERE "Berlin" map style, and the letters it is written with
+
+app/src/main/assets/here/berlin-day.json, berlin-night.json (and their copies in web/public/app/here/)
+  HERE's "Berlin" vector styles (day, night; Mapbox GL format, Tilezen schema), (c) HERE.
+  They are HERE's own and are not part of this repository, nor covered by its license: `./gradlew :app:hereStyle`
+  fetches them from https://assets.vector.hereapi.com/styles/berlin/{day|night}/mapbox/tilezen with your HERE key,
+  under the terms HERE gave you with it. The files are git-ignored. Without them the app has no HERE map.
+
+app/src/main/assets/here/fonts/ (and its copy in web/public/app/here/fonts/)
+  FiraGO Regular and Bold as signed distance fields, as HERE serves them
+  (https://assets.vector.hereapi.com/fonts/). FiraGO is under the SIL Open Font License 1.1: see firago.txt.

@@ -1,0 +1,10 @@
+{
+	"domains": ["maps.example.org"],
+	"owner": {
+		"name": "Your name",
+		"page": "/me",
+		"picture": ""
+	},
+	"theme": "blue",
+	"source": "https://example.org/your-copy-of-beyondmaps"
+}

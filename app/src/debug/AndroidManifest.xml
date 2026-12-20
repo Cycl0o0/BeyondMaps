@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the lab build: brings a made-up history in, to try the screens with. See Seed.kt. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/net">
+        <receiver android:name=".Seed" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="org.beyondmaps.SEED" /></intent-filter>
+        </receiver>
+        <provider android:name=".SeedStart" android:authorities="org.beyondmaps.lab.seed" android:exported="false" android:initOrder="200" />
+        <activity android:name=".Faces" android:exported="true" android:permission="android.permission.DUMP" android:launchMode="singleInstance" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity android:name=".Widgets" android:exported="true" android:permission="android.permission.DUMP" android:launchMode="singleInstance" android:configChanges="uiMode" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+    </application>
+</manifest>

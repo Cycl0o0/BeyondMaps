@@ -1,0 +1,76 @@
+.chart-told {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 22px;
+}
+.chart-value {
+	font-weight: 700;
+}
+.chart-plot {
+	display: block;
+	width: 100%;
+	overflow: visible;
+	touch-action: pan-y;
+	cursor: crosshair;
+}
+.crowd-plot {
+	margin-top: 6px;
+	cursor: default;
+}
+.chart-plot:focus-visible {
+	border-radius: 4px;
+}
+.chart-grid {
+	stroke: var(--line);
+	stroke-width: 1;
+}
+.chart-area {
+	fill: var(--mark);
+	opacity: 0.12;
+}
+.chart-line {
+	fill: none;
+	stroke: var(--mark);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.chart-cursor {
+	stroke: var(--soft);
+	stroke-width: 1;
+}
+.chart-halo {
+	fill: var(--card);
+}
+.chart-dot {
+	fill: var(--mark);
+}
+.chart-ends {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 4px;
+}
+
+.crowd-bar {
+	fill: var(--absent);
+}
+.crowd-bar[data-on] {
+	fill: var(--mark);
+}
+
+.trip-bar {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+.trip-dot {
+	fill: var(--soft);
+}
+.trip-ride[data-plain] {
+	fill: var(--other);
+}
+.trip-ride[data-faint] {
+	stroke: var(--soft);
+	stroke-width: 1;
+}

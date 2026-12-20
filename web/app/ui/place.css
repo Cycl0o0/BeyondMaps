@@ -1,0 +1,179 @@
+.place-gone {
+	margin-top: 10px;
+}
+.place-failed {
+	margin-top: 12px;
+}
+.place-waiting {
+	margin-top: 14px;
+}
+
+.state-strong[data-look="open"] {
+	color: var(--open);
+}
+.state-strong[data-look="late"] {
+	color: var(--late);
+}
+.state-strong[data-look="closed"] {
+	color: var(--closed);
+}
+.glance-star {
+	margin-right: 4px;
+}
+
+.photos {
+	display: flex;
+	gap: 8px;
+	margin-top: 14px;
+	padding: 0 18px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.photo {
+	flex: none;
+	display: block;
+	width: 150px;
+	height: 176px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	object-fit: cover;
+}
+
+/* ----- hours ----- */
+
+.hours {
+	display: block;
+	width: 100%;
+	padding: 13px 16px;
+	border-radius: var(--corner-group);
+}
+.hours-head {
+	display: flex;
+	align-items: center;
+}
+.hours-more {
+	margin-left: 10px;
+}
+/* Opens to the height of what is in it. */
+.unfold {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition:
+		grid-template-rows 0.25s var(--ease),
+		opacity 0.2s var(--ease);
+}
+.unfold[data-open] {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+.unfold-inside {
+	overflow: hidden;
+}
+.week {
+	display: block;
+	padding-top: 10px;
+}
+.week-day {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 3px 0;
+}
+.week-day[data-today] {
+	font-weight: 700;
+}
+.week-hours {
+	text-align: right;
+	white-space: pre-line;
+}
+.week-other {
+	padding: 10px 0 0;
+	color: var(--late);
+}
+
+/* ----- details ----- */
+
+.detail {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 10px 16px;
+}
+.detail:focus-visible {
+	outline-offset: -3px;
+	border-radius: var(--corner-group);
+}
+.detail-value {
+	overflow-wrap: anywhere;
+}
+
+.compare {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: calc(100% - 28px);
+	min-height: 48px;
+	margin: 4px 10px 0 18px;
+	border-radius: var(--corner-badge);
+	color: var(--tint);
+}
+.compare.soft {
+	color: var(--soft);
+}
+.compare-words {
+	flex: 1;
+}
+
+.crowds {
+	padding: 18px 18px 0;
+}
+.crowds .chart {
+	margin-top: 4px;
+}
+
+.attributes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 14px;
+	padding: 18px 18px 0;
+}
+.attributes li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.attribute-icon {
+	color: var(--tint);
+}
+
+/* ----- who says what ----- */
+
+.stripes-explained {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 18px;
+}
+.said-head {
+	margin-top: 14px;
+}
+.spread {
+	padding: 0 18px;
+}
+.saying {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 5px 18px;
+}
+.saying-who {
+	flex: none;
+	width: 70px;
+}
+.saying-what {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}

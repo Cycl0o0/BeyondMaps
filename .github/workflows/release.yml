@@ -1,0 +1,226 @@
+name: Release
+
+# A tag such as v1.2.0 builds the phone app and the watch app, twice, and attaches them to a release of that name:
+#
+#   open    no key inside. Every base map; each person types their own keys in the app.
+#   ready   Mapbox's map alone, with what this repository was given as secrets and variables.
+#
+# What to give it is listed in README.md, under "Releases". Run by hand (Actions, "Run workflow"), it builds the same
+# and publishes nothing: the files are kept with the run for a week.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [open, ready]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        run: |
+          version() { sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$1/build.gradle.kts" | head -n 1; }
+          app=$(version app)
+          wear=$(version wear)
+          if [ -z "$app" ] || [ -z "$wear" ]; then
+            echo "::error::app/build.gradle.kts or wear/build.gradle.kts names no version."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$app" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME and app/build.gradle.kts says $app: they have to agree."
+            exit 1
+          fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "wear=$wear" >> "$GITHUB_OUTPUT"
+
+      # The "ready" build is for whoever gave this repository a Mapbox token; a copy of the project without one builds
+      # "open" alone.
+      - name: Keys
+        id: keys
+        env:
+          VARIANT: ${{ matrix.variant }}
+          RELAY_URL: ${{ vars.RELAY_URL }}
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+          HERE_KEY: ${{ secrets.HERE_KEY }}
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+          ESRI_KEY: ${{ secrets.ESRI_KEY }}
+          YELP_KEY: ${{ secrets.YELP_KEY }}
+          TRIPADVISOR_KEY: ${{ secrets.TRIPADVISOR_KEY }}
+          ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
+          GROK_KEY: ${{ secrets.GROK_KEY }}
+        run: |
+          : > local.properties
+          if [ "$VARIANT" = open ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$MAPBOX_TOKEN" ]; then
+            echo "::notice::No MAPBOX_TOKEN among the secrets of this repository: the \"ready\" build is left out."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$MAPBOX_TOKEN" in
+            pk.*) ;;
+            *) echo "::error::MAPBOX_TOKEN has to be a public token (pk.): an app can only be given one of those."; exit 1 ;;
+          esac
+          mkdir -p keys
+          # A key that is put in an app can be read out of it by anyone who has the file. Mapbox's public token is made
+          # for that, and is the only one written when RELAY_URL names a site: the app asks the rest through it, and
+          # the site keeps the other keys (web/README.md, "A site open to all").
+          key() { if [ -n "$2" ]; then printf '%s\n' "$2" > "keys/$1.api"; fi; }
+          key mapbox "$MAPBOX_TOKEN"
+          echo "maps=Mapbox" >> local.properties
+          if [ -n "$RELAY_URL" ]; then
+            echo "relay=${RELAY_URL%/}" >> local.properties
+          else
+            # Without a site, the other keys this repository was given go into the app.
+            key here "$HERE_KEY"
+            key tomtom "$TOMTOM_KEY"
+            key arcgis "$ESRI_KEY"
+            key yelp "$YELP_KEY"
+            key tripadvisor "$TRIPADVISOR_KEY"
+            key accuweather "$ACCUWEATHER_KEY"
+            key grok "$GROK_KEY"
+          fi
+          echo "build=true" >> "$GITHUB_OUTPUT"
+
+      # The same key has to sign every release, or a phone refuses to update from one to the next.
+      - name: Signing key
+        if: steps.keys.outputs.build == 'true'
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error::No RELEASE_KEYSTORE among the secrets of this repository: a release signed with a key made for the occasion could never be updated."
+              exit 1
+            fi
+            echo "::notice::No RELEASE_KEYSTORE: this trial build is signed with a key made for the occasion."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          # local.properties reads a backslash as the start of something else.
+          value() { printf '%s' "$1" | sed 's/\\/\\\\/g'; }
+          {
+            echo "release.store=$RUNNER_TEMP/release.jks"
+            echo "release.storePassword=$(value "$STORE_PASSWORD")"
+            echo "release.alias=$(value "$KEY_ALIAS")"
+            echo "release.keyPassword=$(value "${KEY_PASSWORD:-$STORE_PASSWORD}")"
+          } >> local.properties
+
+      - uses: actions/setup-java@v6
+        if: steps.keys.outputs.build == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Built from nothing each time: no cache is read, and none is left behind with a key in it.
+      - name: Build
+        if: steps.keys.outputs.build == 'true'
+        env:
+          VARIANT: ${{ matrix.variant }}
+          FUNDING_URL: ${{ vars.FUNDING_URL }}
+        run: |
+          # The app links to the code it was built from, as its license asks (README.md, "License").
+          if [ "$GITHUB_REF_TYPE" = tag ]; then at=$GITHUB_REF_NAME; else at=$GITHUB_SHA; fi
+          set -- "-Psource.url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$at"
+          # And, where it runs on someone's keys, to where one can help pay for them.
+          if [ "$VARIANT" = ready ] && [ -n "$FUNDING_URL" ]; then
+            set -- "$@" "-Pfunding.url=$FUNDING_URL"
+          fi
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache :app:assembleRelease :wear:assembleRelease "$@"
+
+      - name: Name the files
+        if: steps.keys.outputs.build == 'true'
+        env:
+          APP: ${{ steps.version.outputs.app }}
+          WEAR: ${{ steps.version.outputs.wear }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/release/app-release.apk "out/BeyondMaps-$APP-$VARIANT.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "out/BeyondMaps-Wear-$WEAR-$VARIANT.apk"
+
+      - name: Put the keys away
+        if: always()
+        run: rm -rf keys local.properties "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.keys.outputs.build == 'true'
+        with:
+          name: apk-${{ matrix.variant }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: apk-*
+          merge-multiple: true
+          path: out
+
+      - name: Release
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELAY_URL: ${{ vars.RELAY_URL }}
+          FUNDING_URL: ${{ vars.FUNDING_URL }}
+        run: |
+          sha256sum *.apk > SHA256SUMS.txt
+          open="holds no key. It draws every base map and switches on each service you type a key for, in Yours › Map services › Keys."
+          {
+            if ls *-ready.apk > /dev/null 2>&1; then
+              echo "Each app comes in two builds. Install one of them: they are the same app, signed with the same key."
+              echo
+              echo "- **open** $open"
+              if [ -n "$RELAY_URL" ]; then
+                echo "- **ready** works as it is: it draws Mapbox's map and asks the other services through ${RELAY_URL%/}, which is shared by everyone who uses it."
+              else
+                echo "- **ready** works as it is, with Mapbox's map alone."
+              fi
+              if [ -n "$FUNDING_URL" ]; then
+                echo
+                echo "What the **ready** build asks is paid for by whoever keeps it running. To help: $FUNDING_URL"
+              fi
+            else
+              echo "This build $open"
+            fi
+            echo
+            echo "\`BeyondMaps-Wear\` is the companion for Wear OS. \`SHA256SUMS.txt\` lets you check what you downloaded."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" *.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "BeyondMaps ${GITHUB_REF_NAME#v}" \
+            --notes "$(cat "$RUNNER_TEMP/notes.md")" \
+            --generate-notes \
+            --verify-tag

@@ -1,0 +1,105 @@
+.sheet-head {
+	margin-top: 18px;
+}
+
+.sheet,
+.around {
+	margin: 2px 14px 0;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	overflow: hidden;
+}
+.sheet {
+	padding: 4px 0;
+}
+.fact {
+	position: relative;
+	display: flex;
+	gap: 12px;
+	min-height: 38px;
+	padding: 8px 14px 8px 16px;
+}
+/* A hairline between two facts, which takes its own pixel as in the app. */
+.fact + .fact {
+	margin-top: 1px;
+}
+.fact + .fact::before {
+	content: "";
+	position: absolute;
+	top: -1px;
+	left: 16px;
+	right: 0;
+	height: 1px;
+	background: var(--line);
+}
+.fact dt {
+	flex: none;
+	width: 112px;
+	padding-top: 1px;
+}
+.fact dd {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	/* Two spaces part the figures of a grid. */
+	white-space: pre-wrap;
+}
+.sheet-note {
+	padding: 8px 30px 0;
+}
+
+.around-line {
+	display: block;
+	width: 100%;
+}
+.around-line:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+.around-row {
+	display: flex;
+	align-items: center;
+	min-height: 48px;
+	padding: 8px 14px 8px 0;
+}
+.around-distance {
+	flex: none;
+	width: 60px;
+	padding-left: 8px;
+	text-align: right;
+	white-space: nowrap;
+}
+.around-icon {
+	margin: 0 8px 0 10px;
+	color: var(--tint);
+}
+.around-words {
+	flex: 1;
+	min-width: 0;
+	padding-right: 10px;
+	overflow-wrap: anywhere;
+}
+.around-more {
+	font-weight: 400;
+	white-space: pre-wrap;
+}
+.around-none {
+	padding: 16px;
+}
+.heights {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 0 16px 12px 96px;
+}
+.heights-line {
+	display: flex;
+	justify-content: space-between;
+}
+
+.here-waiting {
+	margin-top: 6px;
+}
+.here-failed {
+	margin-top: 14px;
+}

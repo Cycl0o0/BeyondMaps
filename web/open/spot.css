@@ -1,0 +1,87 @@
+/* The page of a place or a way sent to someone (spot.html): that of a live position (live.css), and what it adds. */
+
+.spot-kind {
+	margin-bottom: 2px;
+}
+
+/* By bike, the quiet way: a leaf in the green of what is open. */
+.spot-quiet {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 4px;
+	color: var(--open);
+}
+.spot-quiet[hidden] {
+	display: none;
+}
+.spot-quiet svg {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	fill: currentColor;
+}
+
+/* The rides and walks of a way by public transport. */
+.spot-legs {
+	margin: 12px 0 0;
+	padding: 0 18px;
+	list-style: none;
+}
+.spot-legs[hidden] {
+	display: none;
+}
+.spot-legs li + li {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--line);
+}
+.spot-legs .row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.spot-badge {
+	display: inline-grid;
+	place-items: center;
+	min-width: 26px;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 6px;
+	background: var(--other);
+	color: var(--on-other);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.spot-app {
+	padding: 14px 18px 0;
+}
+
+/* The place, as the app pins it (map/Markers.kt): on the accent of the theme, in a white ring. */
+.spot-pin {
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	border: 3px solid var(--always-light);
+	border-radius: 50%;
+	background: var(--action);
+	box-shadow: 0 3px 9px rgb(0 0 0 / 0.35);
+}
+.spot-pin svg {
+	width: 20px;
+	height: 20px;
+	fill: var(--on-action);
+}
+
+/* Where the way begins: a white disc with the ink of the theme around it. */
+.spot-start {
+	width: 16px;
+	height: 16px;
+	border: 3px solid var(--text);
+	border-radius: 50%;
+	background: var(--always-light);
+	box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}

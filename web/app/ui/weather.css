@@ -1,0 +1,298 @@
+/* ----- the weather, AccuWeather's (ui/WeatherUi.kt) ----- */
+
+/* Its logo, which leads to its site, at the sizes and with the room its guidelines ask for (licenses/accuweather.txt). */
+.aw-mark {
+	flex: none;
+	display: grid;
+	place-items: center;
+	color: var(--text);
+	border-radius: var(--corner-badge);
+}
+/* Its name, should the drawing not come. */
+.aw-logo {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+/* In a line: its guidelines keep this drawing for 110 pixels and more, with half the height of its sun left clear. */
+.aw-mark[data-shape="line"] {
+	min-height: 48px;
+	padding: 0 9px;
+}
+.aw-mark[data-shape="line"] .aw-logo {
+	width: 114px;
+	aspect-ratio: 578.1 / 82.68;
+}
+/* Stacked, where a line has no room: 40 pixels wide or more, with a quarter of the width of its sun left clear. */
+.aw-mark[data-shape="stacked"] {
+	min-width: 48px;
+	min-height: 48px;
+}
+.aw-mark[data-shape="stacked"] .aw-logo {
+	width: 40px;
+	aspect-ratio: 361.58 / 307.56;
+}
+@media (max-width: 359px) {
+	.aw-mark[data-shape="line"] .aw-logo {
+		width: 40px;
+		aspect-ratio: 361.58 / 307.56;
+	}
+}
+.aw-mark:focus-visible {
+	outline-offset: -3px;
+}
+.title-head > .aw-mark {
+	margin-right: 2px;
+}
+/* At the end of a row, the logo is touched apart from the row. */
+.sky-row .list-row {
+	padding-right: 0;
+}
+.sky-row .aw-mark {
+	padding: 0 18px 0 10px;
+}
+
+/* On the map: a control keeps its size. This one is as wide as the logo and the room around it ask. */
+.sky-chip {
+	width: 56px;
+	border-radius: 28px;
+	animation: sky-in 0.2s var(--ease);
+}
+@keyframes sky-in {
+	from {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+}
+.sky-open {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 58px;
+	padding-top: 6px;
+	border-radius: 28px 28px 0 0;
+}
+/* Higher than the middle: the round end of the chip would come too near the ends of its name. */
+.sky-chip .aw-mark {
+	width: 56px;
+	height: 62px;
+	padding-bottom: 12px;
+	border-radius: 0 0 28px 28px;
+}
+.sky-open:focus-visible {
+	outline-offset: -3px;
+}
+.sky-glyph {
+	color: var(--tint);
+}
+.sky-figure {
+	font-size: 15px;
+	line-height: 18px;
+	font-weight: 600;
+	font-feature-settings: "tnum";
+	white-space: nowrap;
+}
+.sky-wait-disc {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+}
+.sky-wait-bar {
+	width: 26px;
+	height: 11px;
+	margin: 5px 0 2px;
+}
+
+/* The panel. */
+.sky-notice {
+	margin-top: 6px;
+}
+.sky-now {
+	display: flex;
+	align-items: center;
+	padding: 0 22px 0 18px;
+}
+.sky-now-words {
+	flex: 1;
+	min-width: 0;
+}
+.sky-now-glyph {
+	color: var(--mark);
+}
+.sky-now-waiting {
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+	padding: 6px 0 0 18px;
+}
+.sky-observed {
+	padding: 6px 18px 0;
+}
+.sky-head {
+	margin-top: 16px;
+}
+.sky-head-days {
+	margin-top: 14px;
+}
+.sky-hours-waiting {
+	display: flex;
+	gap: 20px;
+	padding: 0 18px;
+	overflow: hidden;
+}
+.sky-hour-waiting {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+.sky-hours {
+	display: flex;
+	padding: 0 9px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.sky-hours:focus-visible {
+	outline-offset: -2px;
+	border-radius: var(--corner-badge);
+}
+.sky-hour {
+	flex: none;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 60px;
+	padding: 4px 0;
+	white-space: nowrap;
+}
+.sky-hour-glyph {
+	margin: 7px 0 5px;
+	color: var(--tint);
+}
+.sky-chance {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	white-space: nowrap;
+}
+.sky-hour .sky-chance {
+	margin-top: 2px;
+}
+.sky-headline {
+	padding: 0 18px 4px;
+}
+.sky-day {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 60px;
+	padding: 9px 18px;
+}
+.sky-day-line {
+	display: flex;
+	align-items: center;
+}
+.sky-day-name {
+	flex: 1;
+}
+.sky-day-chance {
+	flex: none;
+	width: 60px;
+}
+.sky-day-low,
+.sky-day-high {
+	flex: none;
+	width: 38px;
+	white-space: nowrap;
+}
+.sky-day-low {
+	text-align: right;
+}
+.sky-day-text {
+	margin-top: 1px;
+}
+.sky-day + .sky-day::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 18px;
+	right: 18px;
+	height: 1px;
+	background: var(--line);
+}
+/* From the coldest to the warmest of a day: one series, today's in the accent, as in the chart of crowds. */
+.sky-span {
+	flex: none;
+	position: relative;
+	width: 54px;
+	height: 6px;
+	margin: 0 8px;
+	border-radius: 3px;
+	background: var(--line);
+}
+.sky-span-bar {
+	position: absolute;
+	top: 0;
+	height: 6px;
+	min-width: 6px;
+	border-radius: 3px;
+	background: var(--absent);
+}
+.sky-span-bar[data-strong] {
+	background: var(--mark);
+}
+/* On a narrow screen the figures draw closer, so that the day keeps its name. */
+@media (max-width: 400px) {
+	.sky-day-chance {
+		width: 46px;
+	}
+	.sky-day-low,
+	.sky-day-high {
+		width: 30px;
+	}
+	.sky-span {
+		width: 30px;
+		margin: 0 6px;
+	}
+	.sky-row .aw-mark {
+		padding: 0 14px 0 8px;
+	}
+}
+.sky-more {
+	margin-top: 6px;
+}
+
+/* Where a way ends. */
+.sky-arrival {
+	margin-top: 4px;
+}
+/* What is said of it, a dot between its parts. Nothing is cut: a part that does not fit starts a line, without a dot. */
+.sky-parts-box {
+	display: block;
+	overflow: hidden;
+}
+.sky-parts {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: -13px;
+}
+.sky-part {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding-left: 13px;
+}
+.sky-part::before {
+	content: "·";
+	content: "·" / "";
+	position: absolute;
+	left: 0;
+	width: 13px;
+	text-align: center;
+}

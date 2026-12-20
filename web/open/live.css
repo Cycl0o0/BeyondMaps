@@ -1,0 +1,909 @@
+/* The page of a live position, in the components of the app (ui/Card.kt, ui/Components.kt, ui/ShareUi.kt). 1 dp is 1 px. */
+@import "../shared/base.css";
+
+/* The letters of the map of OpenStreetMap (open/osm.ts). Mapbox sets its own in DIN, which is its own to give; Barlow
+   (licenses/barlow.txt) is the free one closest to it. MapLibre draws them itself, and reads the weight in the name. */
+@font-face {
+	font-family: "Map Regular";
+	src: url("./fonts/barlow-regular.woff2") format("woff2");
+	font-weight: 400;
+}
+
+@font-face {
+	font-family: "Map Medium";
+	src: url("./fonts/barlow-medium.woff2") format("woff2");
+	font-weight: 500;
+}
+
+:root {
+	/* The ground of the map, seen before it is drawn, is the theme's --land. */
+	--shadow-card: 0 7px 21px rgb(0 0 0 / 0.3);
+	--shadow-control: 0 5px 15px rgb(0 0 0 / 0.25);
+	--top: max(10px, env(safe-area-inset-top));
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+body {
+	background: var(--land);
+}
+
+svg {
+	display: block;
+	flex: none;
+	fill: currentColor;
+}
+
+.soft {
+	color: var(--soft);
+}
+
+.one-line {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ----- the card ----- */
+
+.card {
+	position: fixed;
+	z-index: 3;
+	right: 8px;
+	bottom: 8px;
+	left: 8px;
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100% - 16px - env(safe-area-inset-top));
+	overflow: hidden;
+	border-radius: var(--corner-card);
+	background: var(--card);
+	box-shadow: var(--shadow-card);
+	touch-action: none;
+}
+
+.handle {
+	position: relative;
+	flex: none;
+	width: 100%;
+	height: 18px;
+	border-radius: var(--corner-card) var(--corner-card) 0 0;
+}
+
+/* Drawn small, touched on 48 px wherever the head has nothing to touch itself. */
+.handle::before {
+	content: "";
+	position: absolute;
+	top: 8px;
+	left: 50%;
+	width: 36px;
+	height: 5px;
+	margin-left: -18px;
+	border-radius: var(--corner-pill);
+	background: var(--line);
+}
+
+.handle::after {
+	content: "";
+	position: absolute;
+	inset: 0 0 -30px;
+}
+
+.handle:focus-visible {
+	outline-offset: -4px;
+}
+
+.head {
+	position: relative;
+	flex: none;
+	padding: 0 18px 8px;
+	pointer-events: none;
+}
+
+.head > * {
+	position: relative;
+	pointer-events: auto;
+}
+
+.who {
+	--lamp: var(--go);
+	--lamp-ink: var(--on-go);
+	display: flex;
+	gap: 13px;
+	align-items: center;
+	padding-top: 2px;
+}
+
+.who > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.disc {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: var(--lamp);
+	color: var(--lamp-ink);
+	transition:
+		background-color 0.2s,
+		color 0.2s;
+}
+
+.disc svg {
+	width: 22px;
+	height: 22px;
+}
+
+/* Their picture, with the same disc at its corner. */
+.disc:has(img) {
+	position: relative;
+	width: 52px;
+	height: 52px;
+	background: none;
+}
+
+.disc img {
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: var(--fill);
+	transition: filter 0.2s;
+}
+
+.disc img ~ svg {
+	position: absolute;
+	right: -4px;
+	bottom: -3px;
+	width: 22px;
+	height: 22px;
+	padding: 4px;
+	border-radius: 50%;
+	background: var(--lamp);
+	box-shadow: 0 0 0 2.5px var(--card);
+	transition: background-color 0.2s;
+}
+
+#status {
+	color: var(--soft);
+	font-feature-settings: "tnum";
+}
+
+/* Nothing comes, or nothing yet: the light goes out. */
+body:not([data-phase="live"]) .who {
+	--lamp: var(--fill);
+	--lamp-ink: var(--soft);
+}
+
+/* Over: the picture fades too. */
+:is([data-phase="stopped"], [data-phase="expired"], [data-phase="arrived"]) .disc img {
+	filter: grayscale(1);
+}
+
+[data-phase="quiet"] #status,
+[data-phase="lost"] #status {
+	color: var(--late);
+}
+
+[data-phase="arrived"] #status {
+	color: var(--open);
+}
+
+.where {
+	display: flex;
+	gap: 16px;
+	margin-top: 10px;
+}
+
+.where > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.title {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	text-wrap: pretty;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.say {
+	flex: none;
+	width: 46px;
+	height: 46px;
+	margin-top: 2px;
+	color: var(--tint);
+}
+
+img.say {
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+}
+
+[data-phase="cut"] .where,
+[data-phase="bare"] .where,
+[data-phase="gone"] .where,
+[data-phase="old"] .where,
+[data-phase="sealed"] .where,
+[data-phase="offline"] .where {
+	margin-top: 4px;
+}
+
+/* ----- where they go ----- */
+
+.trip {
+	margin: 12px -4px 4px;
+	padding: 12px 16px 13px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+}
+
+.trip-to {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.trip-to svg {
+	width: 20px;
+	height: 20px;
+	color: var(--tint);
+}
+
+.figures-row {
+	display: flex;
+	margin-top: 6px;
+}
+
+.figures-row > div {
+	display: flex;
+	flex: 1;
+	flex-direction: column-reverse;
+}
+
+/* ----- what there is to say and to do ----- */
+
+.body-scroll {
+	flex: 1;
+	min-height: 0;
+	/* Taller than what shows, it scrolls by itself only for what asks for it: the keyboard, a screen reader. */
+	overflow: hidden;
+}
+
+.body-scroll {
+	transition: opacity 0.15s;
+}
+
+/* Folded, nothing of it looks out from under the head. */
+[data-folded] .body-scroll {
+	opacity: 0;
+}
+
+[data-scrolls] .body-scroll {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+}
+
+.notice {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	margin: 4px 14px 8px;
+	padding: 12px 8px 12px 16px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+}
+
+.notice > svg {
+	width: 22px;
+	height: 22px;
+	color: var(--soft);
+}
+
+.notice > p {
+	flex: 1;
+	padding-right: 8px;
+	line-height: 21px;
+	text-wrap: pretty;
+}
+
+.notice > button {
+	min-height: 48px;
+	margin: -4px 0;
+	padding: 0 12px;
+	border-radius: var(--corner-pill);
+	color: var(--tint);
+}
+
+.actions {
+	display: flex;
+	gap: 8px;
+	padding: 4px 14px;
+}
+
+.action {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 3px;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: 62px;
+	padding: 9px 6px;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	color: var(--tint);
+	overflow: hidden;
+}
+
+.action.first {
+	flex: 1.35;
+	background: var(--action);
+	color: var(--on-action);
+}
+
+.action svg {
+	width: 22px;
+	height: 22px;
+}
+
+/* Nothing to go to yet. */
+.action:is(:disabled, :not(button, [href])) {
+	background: var(--fill);
+	color: var(--soft);
+}
+
+.word {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+	width: calc(100% - 28px);
+	min-height: 48px;
+	margin: 4px 14px 0;
+	padding: 12px 18px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+	color: var(--tint);
+	font-weight: 700;
+}
+
+.word svg {
+	width: 19px;
+	height: 19px;
+}
+
+.cells {
+	display: flex;
+	margin-top: 12px;
+	padding: 0 18px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.cells > div {
+	position: relative;
+	flex: none;
+}
+
+.cells > div + div {
+	margin-left: 14px;
+	padding-left: 15px;
+}
+
+.cells > div + div::before {
+	content: "";
+	position: absolute;
+	top: 15%;
+	bottom: 15%;
+	left: 0;
+	width: 1px;
+	background: var(--line);
+}
+
+.cells dt {
+	color: var(--soft);
+}
+
+.cells dd {
+	min-height: 24px;
+	line-height: 24px;
+	font-feature-settings: "tnum";
+	white-space: nowrap;
+}
+
+.cells dd small {
+	color: var(--soft);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1;
+}
+
+.cells dd svg {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	margin-left: 2px;
+	color: var(--open);
+	vertical-align: -2px;
+}
+
+.cells dd[data-low] {
+	color: var(--closed);
+}
+
+.share {
+	margin: 14px 14px 0;
+	padding: 14px 16px 12px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+}
+
+.share-bar {
+	height: 6px;
+	margin-bottom: 6px;
+	overflow: hidden;
+	border-radius: var(--corner-pill);
+	background: var(--line);
+}
+
+.share-bar > div {
+	height: 100%;
+	border-radius: var(--corner-pill);
+	background: var(--mark);
+}
+
+.foot {
+	height: max(16px, env(safe-area-inset-bottom));
+}
+
+/* ----- what is on its way ----- */
+
+.waiting {
+	display: inline-block;
+	width: 150px;
+	height: 15px;
+	border-radius: var(--corner-badge);
+	background: var(--fill);
+	vertical-align: middle;
+	animation: breathe 750ms ease-in-out infinite alternate;
+}
+
+.waiting.thin {
+	width: 110px;
+	height: 12px;
+}
+
+.waiting.tall {
+	width: min(250px, 80%);
+	height: 24px;
+}
+
+@keyframes breathe {
+	from {
+		opacity: 0.55;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+/* ----- in place of the map ----- */
+
+.whose {
+	position: fixed;
+	z-index: 1;
+	top: calc((100% - var(--under, 0px)) / 2);
+	left: 50%;
+	width: 112px;
+	height: 112px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px var(--line);
+	translate: -50% -50%;
+}
+
+[data-who] .whose {
+	filter: grayscale(1);
+}
+
+/* ----- over the map ----- */
+
+.controls {
+	position: fixed;
+	z-index: 2;
+	top: var(--top);
+	right: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.capsule {
+	overflow: hidden;
+	border-radius: 25px;
+	background: var(--card);
+	box-shadow: var(--shadow-control);
+	color: var(--tint);
+}
+
+.capsule button,
+.compass {
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 52px;
+}
+
+.capsule button:only-of-type,
+.capsule button:first-child:not(:has(+ .zoom)) {
+	height: 50px;
+}
+
+.capsule button + button::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 10px;
+	left: 10px;
+	height: 1px;
+	background: var(--line);
+}
+
+.capsule button:focus-visible {
+	outline-offset: -4px;
+	border-radius: 25px;
+}
+
+.capsule svg {
+	width: 24px;
+	height: 24px;
+}
+
+#locate[data-off] {
+	color: var(--soft);
+}
+
+/* Two fingers do it on a touch screen, and the app has no other way. */
+.zoom {
+	display: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.zoom {
+		display: grid !important;
+	}
+
+	.zoom svg {
+		width: 20px;
+		height: 20px;
+	}
+}
+
+.compass {
+	height: 50px;
+	border-radius: 50%;
+	background: var(--card);
+	box-shadow: var(--shadow-control);
+}
+
+.compass svg {
+	width: 28px;
+	height: 28px;
+}
+
+.compass .north {
+	fill: var(--mark);
+}
+
+.compass .south {
+	fill: var(--soft);
+	opacity: 0.55;
+}
+
+.compass circle {
+	fill: var(--card);
+}
+
+.follow {
+	position: fixed;
+	z-index: 2;
+	top: var(--top);
+	left: 50%;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	max-width: calc(100% - 148px);
+	min-height: 48px;
+	padding: 12px 18px;
+	border-radius: var(--corner-pill);
+	background: var(--card);
+	box-shadow: var(--shadow-control);
+	color: var(--tint);
+	font-weight: 700;
+	white-space: nowrap;
+	translate: -50% 0;
+	animation: arrive 0.2s ease-out;
+}
+
+.follow span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.follow svg {
+	width: 19px;
+	height: 19px;
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		scale: 0.9;
+	}
+}
+
+.credits {
+	position: fixed;
+	z-index: 1;
+	bottom: calc(var(--under, 0px) + 14px);
+	left: 16px;
+	padding: 1px 6px;
+	border-radius: var(--corner-badge);
+	background: var(--card);
+	color: var(--text);
+	font-size: 11px;
+	line-height: 15px;
+}
+
+.credits a:hover {
+	text-decoration: underline;
+}
+
+/* ----- the map ----- */
+
+/* Mapbox's own styles come with it, later than these. */
+body > .map {
+	--credit-left: 16px;
+	--credit-bottom: calc(var(--under, 0px) + 6px);
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	background: var(--land);
+	-webkit-touch-callout: none;
+}
+
+.maplibregl-canvas {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+/* The ring of the keyboard goes inside: the map has no outside. */
+.map :is(.mapboxgl-canvas, .maplibregl-canvas):focus-visible {
+	outline: none;
+}
+
+.map:has(canvas:focus-visible)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 3px solid var(--tint);
+	pointer-events: none;
+}
+
+.maplibregl-canvas-container.maplibregl-interactive {
+	cursor: grab;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.maplibregl-canvas-container.maplibregl-interactive:active {
+	cursor: grabbing;
+}
+
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas {
+	touch-action: none;
+}
+
+.maplibregl-control-container {
+	display: none;
+}
+
+.maplibregl-boxzoom {
+	position: absolute;
+	top: 0;
+	left: 0;
+	border: 2px solid var(--tint);
+	border-radius: var(--corner-badge);
+	opacity: 0.6;
+}
+
+.marker {
+	position: absolute;
+	top: 0;
+	left: 0;
+	pointer-events: none;
+	will-change: transform;
+}
+
+/* The dot (map/Markers.kt): white, then the color the theme gives a position; the circle of its accuracy; the cone of where they head. */
+.dot {
+	position: relative;
+	width: 21px;
+	height: 21px;
+}
+
+.dot > div {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+}
+
+.dot-ring {
+	border: 1px solid rgb(var(--puck-rgb) / 0.3);
+	border-radius: 50%;
+	background: rgb(var(--puck-rgb) / 0.15);
+}
+
+.dot-cone {
+	width: 92px;
+	height: 92px;
+	background: radial-gradient(closest-side, rgb(var(--puck-rgb) / 0.6) 20%, rgb(var(--puck-rgb) / 0.4) 50%, transparent);
+	clip-path: polygon(50% 50%, 18.8% 0, 81.2% 0);
+	opacity: 0;
+	transition:
+		opacity 0.3s,
+		rotate 0.5s ease-out;
+}
+
+.dot-cone[data-on] {
+	opacity: 1;
+}
+
+.dot-core {
+	width: 21px;
+	height: 21px;
+	border: 3px solid var(--always-light);
+	border-radius: 50%;
+	background: var(--puck);
+	box-shadow: 0 0 3px 1px rgb(0 0 0 / 0.25);
+	transition: background-color 0.4s;
+}
+
+/* In its place, the picture of who has one here, for their friends to know them by: white, then the same color. */
+.dot-face {
+	width: 64px;
+	height: 64px;
+	padding: 3px;
+	border: 3px solid var(--always-light);
+	border-radius: 50%;
+	background: var(--puck);
+	box-shadow: 0 1px 7px 1px rgb(0 0 0 / 0.35);
+	transition: background-color 0.4s;
+}
+
+.dot-face img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	background: var(--fill);
+	transition: filter 0.4s;
+}
+
+.dot[data-face] .dot-cone {
+	width: 160px;
+	height: 160px;
+}
+
+.dot:is([data-state="old"], [data-state="over"]) .dot-cone {
+	opacity: 0;
+}
+
+.dot:is([data-state="old"], [data-state="over"]) .dot-face {
+	background: var(--absent);
+}
+
+.dot:is([data-state="old"], [data-state="over"]) .dot-face img {
+	filter: grayscale(1);
+}
+
+.dot:is([data-state="old"], [data-state="over"]) .dot-core {
+	background: var(--absent);
+}
+
+.dot:is([data-state="old"], [data-state="over"]) .dot-ring {
+	border-color: rgb(var(--absent-rgb) / 0.35);
+	background: rgb(var(--absent-rgb) / 0.16);
+}
+
+/* A share that is over: paler still. */
+.dot[data-state="over"] :is(.dot-core, .dot-face) {
+	border-color: color-mix(in srgb, var(--absent) 22%, var(--always-light));
+	background: color-mix(in srgb, var(--absent) 62%, var(--always-light));
+}
+
+.dot[data-state="over"] .dot-face img {
+	opacity: 0.7;
+}
+
+/* ----- before the page has started, or without it ----- */
+
+.unstarted {
+	position: fixed;
+	z-index: 4;
+	right: 8px;
+	bottom: 8px;
+	left: 8px;
+	max-width: 392px;
+	padding: 20px 18px;
+	border-radius: var(--corner-card);
+	background: var(--card);
+	visibility: hidden;
+	animation: appear 0s 8s forwards;
+}
+
+.unstarted .body {
+	margin-top: 6px;
+	color: var(--soft);
+}
+
+@keyframes appear {
+	to {
+		visibility: visible;
+	}
+}
+
+/* ----- a wide window: a pane at the left ----- */
+
+@media (min-width: 600px) {
+	.card {
+		top: var(--top);
+		right: auto;
+		bottom: auto;
+		left: max(10px, env(safe-area-inset-left));
+		width: 392px;
+		max-height: calc(100% - 20px - env(safe-area-inset-top));
+		touch-action: auto;
+	}
+
+	.follow {
+		left: calc(50% + 204px);
+	}
+
+	.credits {
+		bottom: max(8px, env(safe-area-inset-bottom));
+		left: 416px;
+	}
+
+	.whose {
+		top: 50%;
+		left: calc(50% + 204px);
+	}
+
+	body > .map {
+		--credit-left: 416px;
+		--credit-bottom: max(6px, env(safe-area-inset-bottom));
+	}
+
+	.unstarted {
+		right: auto;
+	}
+}

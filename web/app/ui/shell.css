@@ -1,0 +1,203 @@
+:root {
+	--bar-top: env(safe-area-inset-top, 0px);
+	--bar-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+	background: var(--land);
+}
+
+.map,
+.map .map-canvas {
+	position: fixed;
+	inset: 0;
+	background: var(--land);
+}
+
+.map-trouble {
+	position: absolute;
+	left: 50%;
+	top: 25%;
+	transform: translateX(-50%);
+	width: min(320px, 80%);
+	color: var(--soft);
+	text-align: center;
+}
+.app[data-wide] .map-trouble {
+	left: calc(50% + 204px);
+}
+
+/* ----- the notices of the other maps; those of Mapbox are in shared/mapbox.css ----- */
+
+.credit {
+	position: fixed;
+	z-index: 1;
+	left: 16px;
+	padding: 1px 6px;
+	border-radius: var(--corner-badge);
+	background: var(--card);
+	color: var(--text);
+	font-size: 11.2px;
+	line-height: 19px;
+	white-space: nowrap;
+}
+.app[data-wide] .credit {
+	left: 416px;
+}
+
+/* ----- over the map ----- */
+
+/* As wide as the widest of them, the weather (weather.css): the others do not move when it comes or goes. */
+.controls {
+	position: fixed;
+	z-index: 1;
+	top: calc(var(--bar-top) + 10px);
+	right: 9px;
+	width: 56px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+}
+.capsule {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 50px;
+	border-radius: 25px;
+	background: var(--card);
+	box-shadow: var(--shadow-control);
+}
+.capsule-button {
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 52px;
+	color: var(--tint);
+}
+.capsule-button:first-child {
+	border-radius: 25px 25px 0 0;
+}
+.capsule-button:last-child {
+	border-radius: 0 0 25px 25px;
+}
+.capsule-button[data-off] {
+	color: var(--soft);
+}
+/* The floors of a building: a capsule of their names, the one shown on the accent. */
+.floors {
+	max-height: 264px;
+	padding: 4px 0;
+	overflow-y: auto;
+}
+.floor {
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 42px;
+	color: var(--text);
+}
+.floor span {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+}
+.floor[aria-checked="true"] span {
+	background: var(--action);
+	color: var(--on-action);
+}
+.capsule-line {
+	width: 30px;
+	height: 1px;
+	background: var(--line);
+}
+
+.compass {
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	background: var(--card);
+	box-shadow: var(--shadow-control);
+	opacity: 0;
+	transform: scale(0);
+	pointer-events: none;
+	transition:
+		opacity 0.2s var(--ease),
+		transform 0.25s var(--ease);
+}
+.compass[data-shown] {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+}
+.compass-north {
+	fill: var(--mark);
+}
+.compass-south {
+	fill: var(--soft);
+	opacity: 0.55;
+}
+.compass-pin {
+	fill: var(--card);
+}
+
+.search-here {
+	position: fixed;
+	z-index: 1;
+	top: calc(var(--bar-top) + 12px);
+	left: 0;
+	right: 0;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+	animation: grow 0.2s var(--ease);
+}
+.app[data-wide] .search-here {
+	left: 400px;
+}
+.search-here .word-button {
+	pointer-events: auto;
+	background: var(--card);
+	box-shadow: var(--shadow-control);
+}
+
+.message-place {
+	position: fixed;
+	z-index: 3;
+	top: 120px;
+	left: 24px;
+	right: 70px;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+.app[data-wide] .message-place {
+	left: 416px;
+}
+.message {
+	pointer-events: auto;
+	padding: 13px 18px;
+	border-radius: var(--corner-group);
+	background: var(--always-dark);
+	color: var(--always-light);
+	box-shadow: var(--shadow-message);
+	white-space: pre-line;
+	animation: grow 0.2s var(--ease);
+}
+[data-theme="dark"] .message {
+	box-shadow: var(--shadow-message), 0 0 0 1px var(--line);
+}
+@keyframes grow {
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+}

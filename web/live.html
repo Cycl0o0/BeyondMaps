@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="color-scheme" content="light dark" />
+		<!-- The build writes the colors of the site's theme here (vite.config.ts). -->
+		<meta name="theme-color" content="theme:light.ground" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="theme:dark.ground" media="(prefers-color-scheme: dark)" />
+		<meta property="og:title" content="Position en direct · Live position" />
+		<meta property="og:description" content="Ouvre le lien pour voir où se trouve la personne qui te l’envoie. · Open the link to see where the person who sent it is." />
+		<title>BeyondMaps</title>
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="preload" href="/shared/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="/open/live.css" />
+		<script type="module" src="/open/live.ts"></script>
+	</head>
+	<body data-phase="connecting">
+		<main class="card" id="card" aria-labelledby="title">
+			<button type="button" class="handle" id="handle" aria-expanded="true" aria-controls="body"></button>
+			<div class="head" id="head">
+				<!-- Who it is, and how fresh this is. -->
+				<div class="who" id="who">
+					<span class="disc" id="disc"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg></span>
+					<div>
+						<p class="strong one-line" id="name"><span class="waiting"></span></p>
+						<p class="small" id="status"><span class="waiting thin"></span></p>
+					</div>
+				</div>
+				<div class="where" id="where">
+					<svg class="say" id="say" viewBox="0 0 256 256" aria-hidden="true" hidden><path /></svg>
+					<div>
+						<h1 class="title" id="title"><span class="waiting tall"></span></h1>
+						<p class="body soft" id="under"><span class="waiting"></span></p>
+					</div>
+				</div>
+				<div class="trip" id="trip" hidden>
+					<p class="trip-to"><svg viewBox="0 0 256 256" aria-hidden="true"><path id="mode" /></svg><span class="row one-line" id="to"></span></p>
+					<dl class="figures-row" id="figures">
+						<div><dt class="small soft" id="arrival-label"></dt><dd class="number" id="arrival"></dd></div>
+						<div id="left-figure"><dt class="small soft"><span id="left-unit" aria-hidden="true"></span><span class="sr-only" id="left-label"></span></dt><dd class="number"><span id="left" aria-hidden="true"></span><span class="sr-only" id="left-said"></span></dd></div>
+					</dl>
+				</div>
+			</div>
+			<div class="body-scroll" id="body">
+				<div class="content" id="content">
+					<div class="notice" id="notice" hidden>
+						<svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg>
+						<p class="small" id="notice-text"></p>
+						<button type="button" class="label tap" id="retry" hidden></button>
+					</div>
+					<div class="actions" id="actions">
+						<a class="action first tap" id="directions" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></a>
+						<button type="button" class="action tap" id="copy" disabled><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></button>
+					</div>
+					<button type="button" class="word tap" id="again" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span></span></button>
+					<dl class="cells" id="cells"></dl>
+					<!-- How much of the share is left, to scale. -->
+					<div class="share" id="share" hidden>
+						<div class="share-bar" id="share-bar"><div id="share-left"></div></div>
+						<p class="figures" id="share-text"></p>
+					</div>
+					<div class="foot" id="foot"></div>
+				</div>
+			</div>
+		</main>
+
+		<div class="controls" id="controls" hidden>
+			<div class="capsule">
+				<button type="button" class="tap" id="locate"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg></button>
+				<button type="button" class="tap zoom" id="closer"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg></button>
+				<button type="button" class="tap zoom" id="farther"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg></button>
+			</div>
+			<button type="button" class="compass tap" id="compass" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path class="north" d="M14 0l4.8 14H9.200z" /><path class="south" d="M14 28L9.200 14h9.600z" /><circle cx="14" cy="14" r="2" /></svg></button>
+		</div>
+		<button type="button" class="follow tap" id="follow" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span></span></button>
+
+		<!-- Where there is no map to show: whose page this is. -->
+		<img class="whose" id="whose" src="/icon.svg" alt="" hidden />
+		<div class="map" id="map"></div>
+		<p class="credits" id="credits" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a></p>
+		<p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+
+		<!-- Seen when nothing has taken it away after a while: the browser is too old for the script, or never got it. -->
+		<div class="unstarted" id="unstarted">
+			<p class="heading">La page n’a pas démarré. · The page has not started.</p>
+			<p class="body">Recharge-la, ou ouvre le lien dans un navigateur à jour. · Reload it, or open the link in an up-to-date browser.</p>
+		</div>
+	</body>
+</html>

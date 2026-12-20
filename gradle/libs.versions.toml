@@ -1,0 +1,74 @@
+[versions]
+screenshot = "0.0.1-alpha16"
+agp = "8.13.2"
+kotlin = "2.2.21"
+composeBom = "2026.06.01"
+core = "1.17.0"
+activity = "1.11.0"
+lifecycle = "2.9.4"
+window = "1.5.1"
+coroutines = "1.10.2"
+serialization = "1.9.0"
+okhttp = "4.12.0"
+mapbox = "11.37.0"
+car = "1.7.0"
+junit = "4.13.2"
+# The watch (Wear OS).
+wearCompose = "1.6.2"
+wear = "1.4.0"
+wearOngoing = "1.1.1"
+wearPhone = "1.1.1"
+tiles = "1.6.2"
+protolayout = "1.4.2"
+futures = "1.3.0"
+playWearable = "20.0.1"
+playLocation = "21.4.0"
+
+[libraries]
+screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.ref = "lifecycle" }
+androidx-window = { module = "androidx.window:window", version.ref = "window" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+# The NDK 27 build: its libraries also load on phones with 16 KB memory pages.
+mapbox-maps = { module = "com.mapbox.maps:android-ndk27", version.ref = "mapbox" }
+mapbox-car = { module = "com.mapbox.extension:maps-androidauto-ndk27", version.ref = "mapbox" }
+androidx-car = { module = "androidx.car.app:app", version.ref = "car" }
+androidx-car-projected = { module = "androidx.car.app:app-projected", version.ref = "car" }
+androidx-car-testing = { module = "androidx.car.app:app-testing", version.ref = "car" }
+junit = { module = "junit:junit", version.ref = "junit" }
+# The watch, and what the phone says to it.
+wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wearCompose" }
+wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wearCompose" }
+androidx-wear = { module = "androidx.wear:wear", version.ref = "wear" }
+androidx-wear-ongoing = { module = "androidx.wear:wear-ongoing", version.ref = "wearOngoing" }
+androidx-wear-phone = { module = "androidx.wear:wear-phone-interactions", version.ref = "wearPhone" }
+androidx-wear-remote = { module = "androidx.wear:wear-remote-interactions", version = "1.2.0" }
+wear-tiles-renderer = { module = "androidx.wear.tiles:tiles-renderer", version.ref = "tiles" }
+wear-tiles = { module = "androidx.wear.tiles:tiles", version.ref = "tiles" }
+wear-protolayout = { module = "androidx.wear.protolayout:protolayout", version.ref = "protolayout" }
+wear-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
+androidx-futures = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "futures" }
+play-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "playWearable" }
+play-location = { module = "com.google.android.gms:play-services-location", version.ref = "playLocation" }
+kotlinx-coroutines-play = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
+
+[plugins]
+screenshot = { id = "com.android.compose.screenshot", version.ref = "screenshot" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

@@ -1,0 +1,159 @@
+.live {
+	color: var(--open);
+}
+.live-late {
+	color: var(--late);
+}
+.cancelled-word {
+	color: var(--closed);
+}
+[data-cancelled] {
+	text-decoration: line-through;
+}
+.line-name[data-cancelled] {
+	color: var(--soft);
+}
+
+.minutes-line {
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+}
+.minutes-line .icon {
+	margin-right: 5px;
+}
+
+.line-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 54px;
+	padding: 6px 18px;
+}
+.line-row:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+.line-badge {
+	flex: none;
+	display: flex;
+	min-width: 40px;
+	max-width: 45%;
+}
+.line-name {
+	flex: 1;
+}
+.line-times {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+}
+
+/* ----- a stop ----- */
+
+.line-block {
+	display: block;
+	width: 100%;
+	padding: 10px 18px;
+}
+.line-block:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+.line-block-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.line-block-name {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.line-later {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 14px;
+	padding: 4px 0 0 52px;
+	color: var(--soft);
+}
+.line-later [data-cancelled] {
+	color: var(--closed);
+}
+
+/* ----- what the networks say ----- */
+
+.alert-line {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--late);
+	text-align: left;
+}
+button.alert-line {
+	min-height: 48px;
+	padding: 0 8px;
+	margin-left: -8px;
+	border-radius: var(--corner-badge);
+}
+.alert-line .icon {
+	flex: none;
+}
+.alert-title {
+	min-width: 0;
+}
+.trip .alert-line {
+	margin-top: 6px;
+}
+.line-block .alert-line {
+	margin-left: 44px;
+}
+.alert {
+	display: flex;
+	flex-direction: column;
+	padding: 10px 18px;
+}
+.alert-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 36px;
+	text-align: left;
+}
+.alert-head:disabled {
+	cursor: default;
+}
+.alert-when {
+	color: var(--soft);
+}
+.alert[data-open] .alert-when {
+	color: var(--late);
+}
+.alert-text {
+	margin: 6px 0 0;
+	white-space: pre-line;
+}
+.alert-site {
+	align-self: flex-start;
+	margin-top: 10px;
+}
+.alert-few {
+	padding: 12px 8px;
+	margin-left: -8px;
+	border-radius: var(--corner-badge);
+	color: var(--tint);
+}
+.heading-after {
+	margin-top: 12px;
+}
+.line-warned {
+	flex: none;
+	color: var(--late);
+}
+.run-told {
+	margin: 0 10px;
+}

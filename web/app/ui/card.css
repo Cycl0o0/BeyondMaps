@@ -1,0 +1,124 @@
+.card {
+	position: fixed;
+	z-index: 2;
+	left: 8px;
+	right: 8px;
+	bottom: 8px;
+	/* Cut, and never scrolled: what takes the focus under its edge does not move what shows. */
+	overflow: hidden;
+	overflow: clip;
+	contain: layout paint style;
+	border-radius: var(--corner-card);
+	background: var(--card);
+	box-shadow: var(--shadow-card);
+}
+
+.card[data-wide] {
+	left: 10px;
+	right: auto;
+	top: calc(var(--bar-top) + 8px);
+	bottom: auto;
+	width: 392px;
+}
+
+/* As tall as the whole card, whatever shows of it: pulling it moves its edge, and writes nothing again. */
+.card-inside {
+	position: relative;
+	height: var(--full);
+}
+
+.card-handle {
+	position: absolute;
+	z-index: 1;
+	inset: 0 0 auto;
+	height: 18px;
+	border-radius: 14px;
+	cursor: grab;
+	touch-action: none;
+}
+.card-handle:active {
+	cursor: grabbing;
+}
+.card-handle::before {
+	content: "";
+	position: absolute;
+	top: 7.5px;
+	left: calc(50% - 18px);
+	width: 36px;
+	height: 5px;
+	border-radius: 3px;
+	background: var(--line);
+	transition: background-color 0.15s;
+}
+@media (hover: hover) {
+	.card-handle:hover::before {
+		background: var(--soft);
+	}
+}
+.card-handle:focus-visible {
+	outline-offset: -4px;
+}
+
+/* The panel shown, and for an instant the one it takes the place of. */
+.panel {
+	position: absolute;
+	inset: 18px 0 0;
+	display: flex;
+	flex-direction: column;
+	outline: none;
+}
+.panel[data-phase="in"] {
+	animation:
+		panel-fade 0.2s 0.06s var(--ease) backwards,
+		panel-slide 0.26s var(--ease);
+}
+.panel[data-phase="out"] {
+	pointer-events: none;
+	animation: panel-leave 0.09s var(--ease) forwards;
+}
+.panel[data-back] {
+	--way: -24px;
+}
+@keyframes panel-fade {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes panel-slide {
+	from {
+		transform: translateX(var(--way, 24px));
+	}
+}
+@keyframes panel-leave {
+	to {
+		opacity: 0;
+	}
+}
+
+.panel-head {
+	flex: none;
+	/* A finger on the head moves the card. */
+	touch-action: none;
+}
+.panel-head .choices,
+.panel-head input {
+	touch-action: pan-x;
+}
+
+.panel-body {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+	/* The last line stops above the system's bar. */
+	padding-bottom: calc(var(--bar-bottom) + 16px);
+	/* What is under the card's edge when it is half open is reached by pulling it up. */
+	touch-action: pan-y pinch-zoom;
+}
+@media (pointer: coarse) {
+	.panel-body {
+		scrollbar-width: none;
+	}
+}

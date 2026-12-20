@@ -1,0 +1,43 @@
+{
+	"description": "Known answers for the share protocol of BeyondMaps, version 1, written by scripts/vectors.mjs. base64url without padding; HKDF-SHA256 with a salt of 32 zero bytes; AES-256-GCM with the 16-byte tag appended to the ciphertext and aad as additional data.",
+	"secret": "BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo",
+	"shareId": "X4t6SiV8drpXxe2deTBSNA",
+	"encKey": "LmNXIyvMi9i41CGe0wjj06iYr8bbcJ_bpbxwqRwlOGk",
+	"link": "https://maps.example.org/live#BxQhLjtIVWJvfImWo7C9ytfk8f4LGCUyP0xZZnOAjZo",
+	"aad": "beyondmaps/v1/X4t6SiV8drpXxe2deTBSNA",
+	"iv": "AR47WHWSr8zpBiNA",
+	"plaintext": "{\"v\":1,\"seq\":42,\"t\":1765710000000,\"sent\":1765710001000,\"lat\":52.5219,\"lon\":13.4132,\"acc\":4,\"alt\":23,\"spd\":1.2,\"crs\":270,\"src\":\"satellite\",\"addr\":\"Alexanderplatz 1, 10178 Berlin, Germany\",\"name\":\"Robin\",\"bat\":87,\"chg\":false}",
+	"ct": "PcD0tfPe1JC_cApgE9a_PWJs4g61kwhITTdJLAflI8lUBZKobWkcXXpdHMw-alJzL2-RF7GVjB53o8z88_4D61gl48gHKiC9WYn7AD7h2KK0kF03v05Zmhjv2MrJbThceOXd2atst6kcJ66Gdb3aZxN9DPdUqwKakHeEYSxjT0_mlejeUSPEVw2H1yDtY-X67OFv_M89-h3142bPNJkJSade9p0uU5ij1ufiDxozr_1MvLDpz3PdcJvpSd-2fUoBWyo8455h1Fov7wCNzWwO88SsHts-DgdwdVGXXze5l0e1xsDYWDCrZnM7V3KpdqU",
+	"writeToken": "CxAVGh8kKS4zOD1CR0xRVltgZWpvdHl-g4iNkpecoaY",
+	"writeTokenHash": "r35gFnz7z9gIAiXnDGI5ZPtr_EnWDc7NxUpWGFg6hUc",
+	"invite": {
+		"server": "https://maps.example.org",
+		"key": "AgUICw4RFBcaHSAjJiksLzI1ODs-QURHSk1QU1ZZXF8",
+		"name": "Zoé",
+		"json": "{\"v\":1,\"server\":\"https://maps.example.org\",\"key\":\"AgUICw4RFBcaHSAjJiksLzI1ODs-QURHSk1QU1ZZXF8\",\"name\":\"Zoé\"}",
+		"payload": "eyJ2IjoxLCJzZXJ2ZXIiOiJodHRwczovL21hcHMuZXhhbXBsZS5vcmciLCJrZXkiOiJBZ1VJQ3c0UkZCY2FIU0FqSmlrc0x6STFPRHMtUVVSSFNrMVFVMVpaWEY4IiwibmFtZSI6Ilpvw6kifQ",
+		"link": "https://maps.example.org/join#eyJ2IjoxLCJzZXJ2ZXIiOiJodHRwczovL21hcHMuZXhhbXBsZS5vcmciLCJrZXkiOiJBZ1VJQ3c0UkZCY2FIU0FqSmlrc0x6STFPRHMtUVVSSFNrMVFVMVpaWEY4IiwibmFtZSI6Ilpvw6kifQ",
+		"appLink": "beyondmaps://join?c=eyJ2IjoxLCJzZXJ2ZXIiOiJodHRwczovL21hcHMuZXhhbXBsZS5vcmciLCJrZXkiOiJBZ1VJQ3c0UkZCY2FIU0FqSmlrc0x6STFPRHMtUVVSSFNrMVFVMVpaWEY4IiwibmFtZSI6Ilpvw6kifQ"
+	},
+	"account": {
+		"description": "PBKDF2-HMAC-SHA256 of the password in NFKC then UTF-8; HKDF-SHA256 of the root with a salt of 32 zero bytes. `typed` holds combining characters and a ligature, `password` is its NFKC form.",
+		"typed": "Café ﬁni, l’été arrive 42",
+		"password": "Café fini, l’été arrive 42",
+		"salt": "AAECAwQFBgcICQoLDA0ODw",
+		"iterations": 600000,
+		"root": "2KTOegpkiOtLX0xXVV7Ms8r6aQF0O5l1T2mRxOP2olU",
+		"proofInfo": "beyondmaps/v1/proof",
+		"proof": "JmDIIo49gErrXGMH7BwJAVvv8oLtdQbWJmmj2L9dU1g",
+		"proofHash": "E24mo-q_-NyjatoFgYwW4XJ8DlCqFxcR2WE5oj65sDc",
+		"vaultInfo": "beyondmaps/v1/vault",
+		"vaultKey": "z8bXsg83Ja8coyQsAU4ja38vEXdUwmxFBcN1GM1v6gE"
+	},
+	"vault": {
+		"description": "One item sealed with account.vaultKey: AES-256-GCM, tag appended, the aad as additional data.",
+		"name": "places",
+		"aad": "beyondmaps/v1/vault/places",
+		"iv": "oKGio6Slpqeoqaqr",
+		"plaintext": "{\"v\":1,\"places\":[{\"id\":\"0b1f4c1e-7c1a-4a53-9a55-0c3f6a1f2d10\",\"name\":\"Maison\",\"position\":{\"lat\":52.5163,\"lon\":13.3777},\"kind\":\"Address\",\"role\":\"Home\",\"where\":\"Pariser Platz 1, 10117 Berlin\",\"created\":1765957000,\"updatedAt\":1765957000000},{\"id\":\"5d3b8c6a-2f0e-4c7e-8f1d-9b2a7c4e6f80\",\"name\":\"Café d’été\",\"position\":{\"lat\":52.5219,\"lon\":13.4132},\"updatedAt\":1765957100000,\"deleted\":true}]}",
+		"ct": "iaOE6SBABKqD3w3UP8guOP74YUTDa6CvT4nFXMnzoidsYFXzcuba0NQt5L-Z_FX6JjYmeeq1Ggchb7_CoPJ2KgrSvy0T741HOeRyBcN0wLZzLKwwAYcohUDn5VUUNE9zOF033SWbXR19utAbJYjQY3w3kxvPs0LbVtEaW1uNyOu4kVuOLS6kSaXnrO9Zr3f-qIdvO0dS8qHYuklop_X6HbtP0l4MnOrM3zzqMTpp8dhyJaTWAWGwsZRYagdiwNaW-clhXsFA7ydKVhs6AS1R1iup53PD65nK5EDbW0e7w8rS2FBVJXJTgislUEPmci2myJMioyAQcwQr35rIAHwSR5C-y-sTcLY1DXi1SAGlhDoMVPQoH8FRdf0PGxsdDx1XaFS8U2E06gLd6IvXOPNHHnDCUX853QVCMuVHYft9ZmDF-1p3ta56LhjsRnDDPiRSyAY4X9zuI3yV1KC2HBwfwoNafkeM8G0njU22DgHrvrCcfgx7DR3Q-jWKozcKrk6OIb27xMty5ffkhGx_OvtNn82iUZlvieXq"
+	}
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The widget is drawn by the launcher, which takes these by day or by night as the system is. They are those of the
+  theme the app starts with: a resource cannot follow the theme that is chosen, as the marks the app draws itself do.
+-->
+<resources>
+    <color name="widget_card">#FFFFFFFF</color>
+    <color name="widget_text">#FF2C2C2C</color>
+    <color name="widget_soft">#FF5B616E</color>
+    <color name="widget_ground">#FFF4F6FA</color>
+</resources>

@@ -1,0 +1,661 @@
+/* ----- the colors of marks that change with the theme ----- */
+
+:root {
+	--shadow-card: 0 7px 21px rgb(0 0 0 / 0.3);
+	--shadow-message: 0 6px 18px rgb(0 0 0 / 0.3);
+	--shadow-control: 0 5px 15px rgb(0 0 0 / 0.25);
+	--stars: var(--text);
+	--stripe-edge: color-mix(in srgb, var(--text) 55%, transparent);
+	--ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+	--stars: var(--go);
+	--stripe-edge: color-mix(in srgb, var(--text) 75%, transparent);
+}
+
+::selection {
+	background: color-mix(in srgb, var(--tint) 30%, transparent);
+}
+
+.icon {
+	display: block;
+	flex: none;
+	fill: currentColor;
+}
+
+.soft {
+	color: var(--soft);
+}
+
+.clip {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+
+.clip-2 {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+
+/* ----- the stripes ----- */
+
+.stripes {
+	display: block;
+	flex: none;
+	width: 27px;
+	height: 18px;
+	overflow: visible;
+}
+
+.stripes[data-large] {
+	width: 41.7px;
+	height: 27px;
+}
+
+.stripe line {
+	stroke: var(--soft);
+	stroke-width: 1;
+	stroke-dasharray: 2.5 2;
+	transition: opacity 0.1s 0.2s;
+}
+
+.stripe line[data-hidden] {
+	opacity: 0;
+}
+
+.stripe rect {
+	width: 0;
+	opacity: 0;
+	stroke: var(--soft);
+	stroke-width: 0.5;
+	transition:
+		width 0.28s var(--ease),
+		transform 0.22s var(--ease);
+}
+
+.stripe rect[data-full] {
+	width: 21px;
+	opacity: 1;
+}
+
+.stripe rect[data-out] {
+	transform: translateX(5px);
+}
+
+/* One color of the theme for each service that answers. */
+[data-service="Mapbox"] {
+	--stripe: var(--stripe-1);
+}
+[data-service="Here"] {
+	--stripe: var(--stripe-2);
+}
+[data-service="TomTom"] {
+	--stripe: var(--stripe-3);
+}
+[data-service="Esri"] {
+	--stripe: var(--stripe-4);
+}
+.stripe rect,
+.stripes-disc rect {
+	fill: var(--stripe);
+}
+
+/* A stripe close to the card's own color needs its edge. */
+.stripe[data-faint] rect {
+	stroke: var(--stripe-edge);
+	stroke-width: 1;
+}
+
+.stripes-disc {
+	display: block;
+	flex: none;
+}
+.stripes-disc-edge {
+	fill: none;
+	stroke: var(--line);
+	stroke-width: 1.5;
+}
+
+.me-disc {
+	display: block;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	object-fit: cover;
+	background: var(--fill);
+	border: 1.5px solid var(--line);
+}
+/* Without a picture: a figure. */
+span.me-disc {
+	display: grid;
+	place-items: center;
+	color: var(--tint);
+}
+
+/* ----- discs ----- */
+
+.disc-button {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+}
+
+.disc-button:focus-visible {
+	outline: none;
+}
+.disc-button:focus-visible .disc {
+	outline: 2px solid var(--tint);
+	outline-offset: 2px;
+}
+
+.disc {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: var(--fill);
+	color: var(--soft);
+}
+
+.disc-button[data-size="24"] .disc {
+	width: 24px;
+	height: 24px;
+}
+.disc-button[data-size="28"] .disc {
+	width: 28px;
+	height: 28px;
+}
+.disc-button[data-size="42"] .disc {
+	width: 42px;
+	height: 42px;
+}
+.disc-button[data-look="plain"] .disc {
+	background: none;
+}
+.disc-button[data-look="line"] .disc {
+	background: var(--line);
+}
+.disc-button[data-look="card"] .disc {
+	background: var(--card);
+	color: var(--tint);
+}
+.disc-button[data-look="action"] .disc {
+	background: var(--action);
+	color: var(--on-action);
+}
+
+.icon-disc {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: var(--action);
+	color: var(--on-action);
+}
+.icon-disc[data-size="38"] {
+	width: 38px;
+	height: 38px;
+}
+.icon-disc[data-size="54"] {
+	width: 54px;
+	height: 54px;
+}
+.icon-disc[data-size="62"] {
+	width: 62px;
+	height: 62px;
+}
+.icon-disc[data-look="quiet"] {
+	background: var(--fill);
+	color: var(--tint);
+}
+.icon-disc[data-look="soft"] {
+	background: var(--fill);
+	color: var(--soft);
+}
+.icon-disc[data-look="kept"] {
+	background: var(--go);
+	color: var(--on-go);
+}
+.icon-disc[data-look="work"] {
+	background: var(--black);
+	color: var(--on-black);
+}
+
+/* ----- buttons ----- */
+
+.actions {
+	display: flex;
+	gap: 8px;
+	padding: 4px 14px;
+}
+
+.action {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 62px;
+	padding: 9px 6px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	color: var(--tint);
+}
+.action .label {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.action[data-primary] {
+	background: var(--action);
+	color: var(--on-action);
+}
+.actions[data-wide-first] .action:first-child {
+	flex-grow: 1.35;
+}
+
+.word-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 48px;
+	padding: 12px 18px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+	color: var(--tint);
+	min-width: 0;
+}
+.word-text {
+	font-size: 16px;
+	line-height: 22px;
+	font-weight: 700;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.choice {
+	flex: none;
+	display: grid;
+	align-items: center;
+	min-height: 48px;
+}
+.choice-face {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 9px 14px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+	color: var(--text);
+	white-space: nowrap;
+	transition: background-color 0.2s var(--ease);
+}
+.choice[data-on] .choice-face {
+	background: var(--action);
+	color: var(--on-action);
+}
+.choice:focus-visible {
+	outline: none;
+}
+.choice:focus-visible .choice-face {
+	outline: 2px solid var(--tint);
+	outline-offset: 2px;
+}
+
+.choices {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.go {
+	flex: none;
+	min-height: 52px;
+	padding: 0 20px;
+	border-radius: var(--corner-pill);
+	background: var(--go);
+	color: var(--on-go);
+	white-space: nowrap;
+}
+
+/* ----- blocks and rows ----- */
+
+.block-head {
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 12px 0 18px;
+}
+.block-head h2 {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+}
+.block-link {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	min-height: 48px;
+	border-radius: var(--corner-badge);
+}
+
+.list-line {
+	display: flex;
+	align-items: center;
+}
+.list-row {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	width: 100%;
+	min-height: 60px;
+	padding: 8px 18px;
+}
+.list-words {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+.small[data-late] {
+	color: var(--late);
+}
+
+/* Rows go from edge to edge: the ring of the keyboard is drawn inside them. */
+.list-row:focus-visible,
+.toggle:focus-visible,
+.cell:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+
+.rule {
+	height: 1px;
+	margin: 0 18px;
+	background: var(--line);
+}
+.rule[data-from="16"] {
+	margin-left: 16px;
+}
+.rule[data-from="46"] {
+	margin-left: 46px;
+}
+.rule[data-from="56"] {
+	margin-left: 56px;
+}
+.rule[data-from="70"] {
+	margin-left: 70px;
+}
+.rule[data-from="72"] {
+	margin-left: 72px;
+}
+.rule[data-from="96"] {
+	margin-left: 96px;
+}
+.rule[data-through] {
+	margin-right: 0;
+}
+
+.group {
+	margin: 14px 14px 0;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+	overflow: hidden;
+}
+.group > .tap:focus-visible {
+	outline-offset: -3px;
+	border-radius: var(--corner-group);
+}
+
+.title-head {
+	display: flex;
+	align-items: flex-start;
+	padding: 0 8px 8px 18px;
+}
+.title-words {
+	flex: 1;
+	min-width: 0;
+	padding-top: 6px;
+}
+
+.cells {
+	display: flex;
+	align-items: stretch;
+	margin-top: 12px;
+	padding: 0 18px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.cell {
+	flex: none;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	border-radius: var(--corner-badge);
+	white-space: nowrap;
+}
+.cell + .cell {
+	margin-left: 29px;
+}
+.cell + .cell::before {
+	content: "";
+	position: absolute;
+	left: -15px;
+	top: 15%;
+	height: 70%;
+	width: 1px;
+	background: var(--line);
+}
+.cell-value {
+	display: flex;
+	align-items: center;
+	min-height: 24px;
+}
+
+.notice {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 14px;
+	padding: 12px 8px 12px 16px;
+	border-radius: var(--corner-group);
+	background: var(--fill);
+}
+.notice-text {
+	flex: 1;
+	min-width: 0;
+	line-height: 23px;
+	white-space: pre-line;
+}
+.notice-action {
+	flex: none;
+	padding: 14px 12px;
+	border-radius: var(--corner-pill);
+	color: var(--tint);
+	text-align: center;
+}
+.notice-end {
+	width: 8px;
+}
+
+/* ----- waiting: the shape of what is coming, breathing ----- */
+
+.waiting {
+	display: block;
+	border-radius: var(--corner-badge);
+	background: var(--fill);
+	animation: breathe 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+@keyframes breathe {
+	from {
+		opacity: 0.55;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.waiting-row {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	height: 64px;
+	padding: 0 18px;
+}
+.waiting-words {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.waiting-disc {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+}
+.waiting-name {
+	width: 170px;
+	height: 15px;
+}
+.waiting-under {
+	width: 120px;
+	height: 12px;
+}
+.waiting-row[data-odd] .waiting-name {
+	width: 210px;
+}
+.waiting-row[data-odd] .waiting-under {
+	width: 90px;
+}
+
+/* ----- choices ----- */
+
+.toggle {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	min-height: 60px;
+	padding: 8px 18px;
+}
+
+/* Material's own switch, which the app uses: 52 by 32, a dot that grows when it is on. */
+.switch {
+	flex: none;
+	position: relative;
+	width: 52px;
+	height: 32px;
+	border: 2px solid var(--soft);
+	border-radius: 16px;
+	background: var(--fill);
+	transition:
+		background-color 0.15s,
+		border-color 0.15s;
+}
+.switch::after {
+	content: "";
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--soft);
+	transition:
+		transform 0.18s var(--ease),
+		background-color 0.15s;
+}
+.toggle[aria-checked="true"] .switch {
+	border-color: var(--action);
+	background: var(--action);
+}
+.toggle[aria-checked="true"] .switch::after {
+	background: var(--on-action);
+	transform: translateX(20px) scale(1.5);
+}
+
+.pick {
+	padding: 8px 18px;
+}
+.pick-track {
+	display: flex;
+	gap: 4px;
+	margin-top: 8px;
+	padding: 4px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+}
+.segment {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 48px;
+	padding: 9px 6px;
+	border-radius: var(--corner-pill);
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.segment[aria-checked="true"] {
+	background: var(--action);
+	color: var(--on-action);
+}
+
+/* ----- lines ----- */
+
+.badge {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	max-width: 100%;
+	min-width: 32px;
+	min-height: 28px;
+	padding: 0 7px;
+	border-radius: var(--corner-badge);
+	background: var(--ground, var(--other));
+	color: var(--ink, var(--card));
+	font-size: 16px;
+	line-height: 22px;
+	font-weight: 700;
+}
+.badge[data-plain] {
+	color: var(--on-other);
+}
+.badge[data-small] {
+	min-width: 24px;
+	min-height: 22px;
+	padding: 0 5px;
+	font-size: 14px;
+	line-height: 18px;
+	font-weight: 600;
+}
+/* An edge where the badge would vanish in the card. */
+.badge[data-faint] {
+	box-shadow: inset 0 0 0 1px var(--line);
+}

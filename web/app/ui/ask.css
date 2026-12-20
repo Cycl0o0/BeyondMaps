@@ -1,0 +1,219 @@
+/* ----- Topo, the assistant (ui/AskUi.kt) ----- */
+
+/* The panel ends where the card is cut, so that the field to ask in stays at its edge. */
+.panel[data-panel="ask"] {
+	bottom: var(--hidden, 0px);
+}
+.panel-body[data-footed] {
+	padding-bottom: 8px;
+}
+.panel-foot {
+	flex: none;
+	padding: 6px 10px calc(8px + var(--bar-bottom)) 14px;
+}
+.panel[data-cut] .panel-foot {
+	padding-bottom: 8px;
+}
+
+.ask-new .disc {
+	color: var(--tint);
+}
+
+/* ----- before anything is asked ----- */
+
+.ask-hello {
+	padding: 4px 18px 8px;
+}
+.ask-tries {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 14px;
+}
+.ask-try {
+	min-height: 40px;
+	padding: 10px 14px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+	color: var(--tint);
+	text-align: left;
+}
+.ask-try:focus-visible {
+	outline: 2px solid var(--tint);
+	outline-offset: 2px;
+}
+.ask-privacy {
+	margin-top: 16px;
+	max-width: 60ch;
+}
+
+/* ----- what was said ----- */
+
+.ask-question {
+	display: flex;
+	justify-content: flex-end;
+	padding: 10px 14px 4px 56px;
+}
+.ask-question p {
+	padding: 10px 14px;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+.ask-answer {
+	padding: 6px 18px;
+	max-width: 72ch;
+	overflow-wrap: anywhere;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.ask-answer strong {
+	font-weight: 600;
+}
+/* A list keeps its mark apart: the lines that follow start under the words. */
+.ask-line[data-mark] {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: 6px;
+}
+.ask-mark {
+	min-width: 10px;
+	font-feature-settings: "tnum";
+}
+.ask-gap {
+	display: block;
+	height: 10px;
+}
+
+.ask-thinking {
+	display: grid;
+	gap: 8px;
+	padding: 10px 18px;
+}
+/* The shape of a line, breathing, while Topo writes; of a figure, while a tool answers. */
+.ask-wait-long {
+	width: 220px;
+	height: 14px;
+}
+.ask-wait-short {
+	width: 140px;
+	height: 14px;
+}
+.ask-wait-told {
+	width: 48px;
+	height: 10px;
+}
+
+.ask-problem {
+	padding: 6px 0;
+}
+
+.ask-by {
+	padding: 12px 18px;
+}
+
+/* ----- a tool of the app, and what it found ----- */
+
+.ask-use-group {
+	padding-top: 4px;
+}
+.ask-use {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 40px;
+	padding: 6px 18px;
+	text-align: left;
+}
+.ask-use > .icon {
+	flex: none;
+	color: var(--tint);
+}
+.ask-use[data-failed] > .icon,
+.ask-failed {
+	color: var(--closed);
+}
+.ask-use:focus-visible {
+	outline: 2px solid var(--tint);
+	outline-offset: -2px;
+}
+/* What it did is read whole; what came of it takes the room left. */
+.ask-use-label {
+	flex: none;
+	max-width: 68%;
+}
+.ask-use-told {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+}
+.ask-asked {
+	padding: 0 18px 6px 46px;
+	overflow-wrap: anywhere;
+}
+
+/* ----- where to ask ----- */
+
+.ask-prompt {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.ask-field {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 50px;
+	padding-left: 16px;
+	border-radius: var(--corner-pill);
+	background: var(--fill);
+}
+/* The caret says where one writes, as in the search. */
+.ask-field:focus-within {
+	outline: 2px solid transparent;
+}
+.ask-input {
+	flex: 1;
+	min-width: 0;
+	height: 50px;
+	font-weight: 400;
+	caret-color: var(--tint);
+	user-select: text;
+	-webkit-user-select: text;
+}
+.ask-input::placeholder {
+	color: var(--soft);
+	opacity: 1;
+}
+.ask-input:focus-visible {
+	outline: none;
+}
+.ask-stop .disc {
+	color: var(--text);
+}
+
+/* ----- Topo in the other panels: one quiet row ----- */
+
+.topo-ask {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.topo-ask .ask-try {
+	flex: none;
+	white-space: nowrap;
+}
+.topo-ask-mark {
+	flex: none;
+	color: var(--tint);
+}

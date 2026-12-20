@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="color-scheme" content="light dark" />
+		<!-- The build writes the colors of the site's theme here (vite.config.ts). -->
+		<meta name="theme-color" content="theme:light.ground" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="theme:dark.ground" media="(prefers-color-scheme: dark)" />
+		<meta property="og:title" content="Lieu partagé · Shared place" />
+		<meta property="og:description" content="Ouvre le lien pour voir le lieu ou le trajet qu’on t’envoie. · Open the link to see the place or the way sent to you." />
+		<title>BeyondMaps</title>
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="preload" href="/shared/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="stylesheet" href="/open/live.css" />
+		<link rel="stylesheet" href="/open/spot.css" />
+		<script type="module" src="/open/spot.ts"></script>
+	</head>
+	<body>
+		<main class="card" id="card" aria-labelledby="title">
+			<button type="button" class="handle" id="handle" aria-expanded="true" aria-controls="body"></button>
+			<div class="head" id="head">
+				<div class="where" id="where">
+					<svg class="say" id="say" viewBox="0 0 256 256" aria-hidden="true"><path /></svg>
+					<div>
+						<p class="small soft spot-kind" id="kind"></p>
+						<h1 class="title" id="title"><span class="waiting tall"></span></h1>
+						<p class="body soft" id="under"><span class="waiting"></span></p>
+						<p class="small spot-quiet" id="quiet" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span></span></p>
+					</div>
+				</div>
+				<dl class="figures-row" id="figures" hidden></dl>
+			</div>
+			<div class="body-scroll" id="body">
+				<div class="content" id="content">
+					<div class="actions" id="actions" hidden>
+						<a class="action first tap" id="directions" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></a>
+						<a class="action tap" id="call" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></a>
+						<a class="action tap" id="website" target="_blank" rel="noopener noreferrer nofollow" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></a>
+						<button type="button" class="action tap" id="copy" hidden><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg><span class="label"></span></button>
+					</div>
+					<ol class="spot-legs" id="legs" hidden></ol>
+					<div class="foot" id="foot"><p class="small soft spot-app" id="app"></p></div>
+				</div>
+			</div>
+		</main>
+
+		<div class="controls" id="controls" hidden>
+			<div class="capsule">
+				<button type="button" class="tap zoom" id="closer"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg></button>
+				<button type="button" class="tap zoom" id="farther"><svg viewBox="0 0 256 256" aria-hidden="true"><path /></svg></button>
+			</div>
+		</div>
+
+		<img class="whose" id="whose" src="/icon.svg" alt="" hidden />
+		<div class="map" id="map"></div>
+		<p class="credits" id="credits" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a></p>
+		<p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+
+		<!-- Seen when nothing has taken it away after a while: the browser is too old for the script, or never got it. -->
+		<div class="unstarted" id="unstarted">
+			<p class="heading">La page n’a pas démarré. · The page has not started.</p>
+			<p class="body">Recharge-la, ou ouvre le lien dans un navigateur à jour. · Reload it, or open the link in an up-to-date browser.</p>
+		</div>
+	</body>
+</html>

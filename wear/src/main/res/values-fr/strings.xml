@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_departures">Prochains départs</string>
+    <string name="tile_departures_about">Les départs de l’arrêt le plus proche du téléphone</string>
+    <string name="departures_none">Aucun départ dans l’heure</string>
+    <string name="departures_no_stop">Aucun arrêt à côté</string>
+    <string name="departures_asking">Demandé au téléphone…</string>
+    <string name="departures_under">%1$s · à %2$s</string>
+    <string name="now">proche</string>
+    <string name="minutes">%1$d min</string>
+    <string name="refresh">Actualiser</string>
+    <string name="allow_location">Autorise la position pour te voir sur la carte.</string>
+    <string name="allow">Autoriser</string>
+    <string name="locate">Ma position</string>
+    <string name="end_trip">Terminer</string>
+    <string name="end_trip_sure">Terminer ?</string>
+    <string name="channel_guidance">Guidage</string>
+    <string name="trip_to">Vers %1$s</string>
+    <string name="then">Puis</string>
+    <string name="credits">Données de la carte</string>
+    <string name="improve_map">Améliorer cette carte</string>
+    <string name="opened_on_phone">Ouvert sur ton téléphone</string>
+    <string name="phone_unreachable">Le téléphone est injoignable</string>
+    <string name="close">Fermer</string>
+</resources>

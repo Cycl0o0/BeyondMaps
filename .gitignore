@@ -1,0 +1,21 @@
+# Keys and what belongs to one computer: never commit these
+*.api
+/keys/
+local.properties
+*.jks
+*.keystore
+
+# HERE's map style, fetched with your own key and not this project's to hand on (licenses/here-berlin.txt)
+app/src/main/assets/here/berlin-*.json
+
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+hs_err_pid*.log
+
+# Editors and operating system
+.idea/
+*.iml
+.DS_Store

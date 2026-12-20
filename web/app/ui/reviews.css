@@ -1,0 +1,168 @@
+.reviews-head {
+	margin-top: 18px;
+}
+.reviews {
+	margin-top: 2px;
+}
+.reviews-waiting {
+	display: flex;
+	gap: 20px;
+	padding: 16px;
+}
+.reviews-waiting .waiting {
+	background: var(--line);
+}
+.reviews-waiting-number {
+	width: 74px;
+	height: 62px;
+}
+.reviews-waiting-bars {
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+.reviews-waiting-bars .waiting {
+	width: 190px;
+	height: 12px;
+}
+
+.reviews-sum {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	padding: 16px;
+}
+.reviews-count {
+	margin-top: 4px;
+}
+.reviews-parts {
+	padding: 0 16px 12px;
+}
+
+.stars {
+	position: relative;
+	flex: none;
+	display: flex;
+	width: max-content;
+}
+.stars-empty,
+.stars-full {
+	display: flex;
+}
+.stars-empty {
+	color: var(--line);
+}
+.stars-full {
+	position: absolute;
+	inset: 0 auto 0 0;
+	overflow: hidden;
+	color: var(--stars);
+}
+
+.breakdown {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.breakdown li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.breakdown-stars {
+	width: 10px;
+}
+.breakdown-track {
+	flex: 1;
+}
+.breakdown-bar {
+	display: block;
+	height: 6px;
+	border-radius: 3px;
+	background: var(--mark);
+}
+.breakdown-count {
+	width: 42px;
+	text-align: right;
+}
+
+.critics {
+	display: flex;
+}
+.critic {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 48px;
+	padding: 0 16px;
+}
+.critic:focus-visible {
+	outline-offset: -3px;
+	border-radius: var(--corner-group);
+}
+.critic + .critic::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 12px;
+	bottom: 12px;
+	width: 1px;
+	background: var(--line);
+}
+
+.unread {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 48px;
+	padding: 4px 4px 4px 16px;
+}
+.unread-words {
+	flex: 1;
+	min-width: 0;
+	padding: 6px 12px 6px 0;
+}
+
+.review {
+	display: block;
+	padding: 12px 18px;
+}
+.review:focus-visible,
+.more-row:focus-visible {
+	outline-offset: -3px;
+	border-radius: 14px;
+}
+.review-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.review-author {
+	flex: 1;
+}
+.review-line,
+.review-title,
+.review-text {
+	display: block;
+}
+.review-title {
+	padding-top: 5px;
+}
+.review-text {
+	padding-top: 4px;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+.more-row {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	min-height: 48px;
+	color: var(--tint);
+}
