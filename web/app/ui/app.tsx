@@ -6,6 +6,7 @@ import { credit } from "../map/bases.ts";
 import { mapAccess, openMaps } from "../graph.ts";
 import { card } from "../model/card.ts";
 import { chooseFloor, floor, floors, locate, map, start } from "../model/map.ts";
+import { heardScanned, pairScanned } from "../model/pairing.ts";
 import { openSearch, searchHere } from "../model/search.ts";
 import { sky } from "../model/weather.ts";
 import { deeper, escape, message, panel, tell } from "../model/stack.ts";
@@ -16,6 +17,7 @@ import { settings } from "../state/settings.ts";
 import { failureText, say } from "../words.ts";
 import { bars, FloatingCard } from "./card.tsx";
 import { Icon, WordButton } from "./components.tsx";
+import { Dialog, DialogButton } from "./menu.tsx";
 import { contentOf } from "./panels.tsx";
 import { WeatherChip } from "./weather.tsx";
 
@@ -41,6 +43,12 @@ export function App() {
 				<Panels />
 			</FloatingCard>
 			<Message />
+			{/* The code of a pairing, opened as a page by the camera of a phone: where it is read from. */}
+			<Show when={pairScanned()}>
+				<Dialog title={say("pair_scanned_title")} onClose={heardScanned} actions={<DialogButton text={say("done")} onClick={heardScanned} />}>
+					<p class="body dialog-text">{say("pair_scanned", say("yours"), say("pair_browser"))}</p>
+				</Dialog>
+			</Show>
 		</main>
 	);
 }

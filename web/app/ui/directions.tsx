@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
+import { sendRoute } from "../model/pairing.ts";
 import { shareRoute } from "../model/spots.ts";
 import * as icons from "../../shared/generated/icons.ts";
 import { hm, minutes } from "../core/format.ts";
@@ -12,6 +13,7 @@ import { openSearch } from "../model/search.ts";
 import { back } from "../model/stack.ts";
 import { chosenRoute, type DirectionsPanel, type RouteStop, shownRoutes, type StepsPanel } from "../panels.ts";
 import type { Load } from "../state/observed.ts";
+import { linked } from "../state/pairing.ts";
 import { permission } from "../state/position.ts";
 import { AVOIDS, settings } from "../state/settings.ts";
 import { count, dayName, failureText, format, locale, modeName, say, type Text } from "../words.ts";
@@ -31,6 +33,9 @@ export const DirectionsHead = (p: { of: DirectionsPanel }) => (
 	<>
 		<TitleHead title={say("directions")} onClose={back}>
 			<Show when={chosenRoute(p.of)}>
+				<Show when={linked()}>
+					<DiscButton icon={icons.Device} label={say("send_to_phone")} onClick={() => void sendRoute(p.of)} />
+				</Show>
 				<DiscButton icon={icons.Share} label={say("share")} onClick={() => void shareRoute(p.of)} />
 			</Show>
 		</TitleHead>

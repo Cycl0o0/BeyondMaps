@@ -75,8 +75,8 @@ async function write(key: CryptoKey, name: string, from: number, text: string): 
 	return true;
 }
 
-const written = (places: SavedPlace[]) => JSON.stringify({ v: 1, places: places.map(writePlace) });
-function placesOf(text: string | null): SavedPlace[] {
+export const written = (places: SavedPlace[]) => JSON.stringify({ v: 1, places: places.map(writePlace) });
+export function placesOf(text: string | null): SavedPlace[] {
 	const list = text === null ? [] : (JSON.parse(text) as { places?: unknown }).places;
 	return Array.isArray(list) ? list.flatMap((p) => readPlace(p) ?? []) : [];
 }
@@ -166,23 +166,28 @@ export function syncVault(whole = true): Promise<void> {
 	return running;
 }
 
-/** Where the places are kept on a site that keeps nothing for anyone: in this browser, as they are. */
+/** Where the places are kept on a site that knows nobody: in this browser, as they are. */
 const HERE = "places";
+
+/** Keeps the places as they are now, where [keepHere] keeps them: after those of a phone were merged in. */
+export let writeHere: () => void = () => {};
 
 /**
  * A public site (`public` in site.json) has no vault: the places a visitor keeps stay in their browser, which is theirs
- * to empty. Another window of it that changes them is followed.
+ * to empty. Another window of it that changes them is followed. [whole]: whether a place that was removed is still
+ * kept as such, for a phone that has yet to learn of it (state/pairing.ts).
  */
-export function keepHere(): void {
+export function keepHere(whole: () => boolean = () => false): void {
 	const recall = () => {
 		try {
-			takePlaces(placesOf(localStorage.getItem(HERE)).filter((p) => !p.deleted));
+			takePlaces(placesOf(localStorage.getItem(HERE)).filter((p) => !p.deleted || whole()));
 		} catch {
 			// Not written by this page: nothing is kept yet.
 		}
 	};
 	recall();
-	whenPlacesChange(() => localStorage.setItem(HERE, written(allPlaces().filter((p) => !p.deleted))));
+	writeHere = () => localStorage.setItem(HERE, written(allPlaces().filter((p) => !p.deleted || whole())));
+	whenPlacesChange(() => writeHere());
 	addEventListener("storage", (e) => {
 		if (e.key === HERE) recall();
 	});

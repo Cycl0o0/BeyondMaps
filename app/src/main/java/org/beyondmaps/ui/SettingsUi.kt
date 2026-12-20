@@ -177,6 +177,8 @@ internal fun <T> Pick(title: String, options: List<Pair<T, String>>, chosen: T, 
 fun SettingsBody(model: AppModel, s: Settings, saved: List<SavedPlace>, padding: PaddingValues) {
     val context = LocalContext.current
     val locales = context.getSystemService(LocaleManager::class.java)
+    val browsers by model.graph.pairings.items.collectAsStateWithLifecycle()
+    val linked = browsers.mapNotNull { it.browser }
     LazyColumn(contentPadding = padding) {
         item("saved") {
             ListRow(stringResource(R.string.saved_places), under = { Under("${saved.size}") }, lead = { RoleDisc(Role.Favorite, org.beyondmaps.core.Kind.Place) }, onClick = { model.openSavedList() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
@@ -189,6 +191,11 @@ fun SettingsBody(model: AppModel, s: Settings, saved: List<SavedPlace>, padding:
                 ListRow(stringResource(R.string.offline), under = { Under(about) }, lead = { IconDisc(Icons.Offline) }, onClick = { model.openOffline() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
             }
             ListRow(stringResource(R.string.default_app), under = { Under(stringResource(R.string.default_app_about)) }, lead = { IconDisc(Icons.Link, ground = look(Role.Work).first, ink = look(Role.Work).second) }, onClick = { model.openDefaults() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
+            val unnamed = stringResource(R.string.pair_browser_unnamed)
+            ListRow(
+                stringResource(R.string.pair_browser), under = { Under(if (linked.isEmpty()) stringResource(R.string.pair_browser_about) else linked.joinToString { it.ifEmpty { unnamed } }) },
+                lead = { IconDisc(Icons.Globe) }, onClick = { model.openPairings() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) },
+            )
             ListRow(stringResource(R.string.services), under = { Under(stringResource(R.string.services_about)) }, lead = { StripesDisc(Modifier.size(42.dp)) }, onClick = { model.openUsage() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
         }
         item("live") { LiveSettings(model, s) }
@@ -215,6 +222,7 @@ fun SettingsBody(model: AppModel, s: Settings, saved: List<SavedPlace>, padding:
             val cleared = stringResource(R.string.recents_cleared)
             Heading(stringResource(R.string.privacy), Modifier.padding(top = 14.dp))
             Text(model.graph.site?.let { stringResource(R.string.privacy_about_through, it.host) } ?: stringResource(R.string.privacy_about), Modifier.padding(horizontal = 18.dp, vertical = 4.dp), style = Type.small, color = tints.soft)
+            if (linked.isNotEmpty()) Text(stringResource(R.string.privacy_paired), Modifier.padding(horizontal = 18.dp, vertical = 4.dp), style = Type.small, color = tints.soft)
             WordButton(stringResource(R.string.clear_recents), Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) { model.graph.recents.clear(); model.message = cleared }
         }
         item("about") { About() }

@@ -7,10 +7,12 @@ import { areaOf, type By, entries, isAddress, keysOf, SERVICES, type Service, se
 import { ofMode } from "../generated/kinds.ts";
 import { directionsTo } from "../model/directions.ts";
 import { copy } from "../model/links.ts";
+import { sendPlace } from "../model/pairing.ts";
 import { sharePlace } from "../model/spots.ts";
 import { dropPin, homely, openSources, toggleSaved } from "../model/places.ts";
 import { back } from "../model/stack.ts";
 import { opinionsOf, type PlacePanel, ratingOf, type SourcesPanel } from "../panels.ts";
+import { linked } from "../state/pairing.ts";
 import { savedAt } from "../state/places.ts";
 import { distanceTo } from "../state/position.ts";
 import { settings } from "../state/settings.ts";
@@ -35,6 +37,9 @@ export function PlaceHead(p: { of: PlacePanel }) {
 		isPoint(p.of) ? (townOf(place().address) ?? place().fullAddress ?? null) : [place().category ? capital(place().category!) : null, areaOf(place().address)].filter(Boolean).join(" · ") || null;
 	return (
 		<TitleHead title={place().name} under={under()} onClose={back}>
+			<Show when={linked()}>
+				<DiscButton icon={icons.Device} label={say("send_to_phone")} onClick={() => void sendPlace(p.of.found)} />
+			</Show>
 			<DiscButton icon={icons.Share} label={say("share")} onClick={() => void sharePlace(p.of.found)} />
 		</TitleHead>
 	);

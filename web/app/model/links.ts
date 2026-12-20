@@ -1,13 +1,16 @@
+import { PAIR_HASH } from "../../shared/pairing.ts";
 import type { LatLon } from "../core/latlon.ts";
 import { parseLatLon } from "../core/latlon.ts";
 import { parseLink, writeLink } from "../core/links.ts";
 import type { SearchResult } from "../data/repository.ts";
 import { graph } from "../graph.ts";
 import { directionsPanel, FIND, HERE, type RouteStop } from "../panels.ts";
+import { pairs } from "../state/pairing.ts";
 import { changeSettings, settings } from "../state/settings.ts";
 import { say } from "../words.ts";
 import { openDirections } from "./directions.ts";
 import { map, reference } from "./map.ts";
+import { tellScanned } from "./pairing.ts";
 import { dropPin } from "./places.ts";
 import { submit } from "./search.ts";
 import { tell } from "./stack.ts";
@@ -51,6 +54,8 @@ export function openAsked(): void {
 	if (!asked) return;
 	// Not kept in the history of the browser.
 	history.replaceState(history.state, "", location.pathname);
+	// The code of a pairing, which the camera of a phone opened as a page: it is the app that reads it.
+	if (pairs && asked.startsWith(PAIR_HASH)) return tellScanned();
 	void openLink(asked);
 }
 

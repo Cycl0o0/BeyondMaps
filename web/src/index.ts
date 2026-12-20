@@ -2,6 +2,7 @@ import { site } from "../shared/site.ts";
 import { MAX_ITEM_BYTES, SESSION_MS } from "./account.ts";
 import { bearerToken, fail, json, noContent, readJson } from "./http.ts";
 import { maps } from "./maps.ts";
+import { pairings } from "./pairing.ts";
 import { LIVE_PATH, OWN_PATH, OWNER, page } from "./pages.ts";
 import { photo, PHOTO_PATH } from "./photo.ts";
 import { DOORS } from "../shared/products.ts";
@@ -13,6 +14,7 @@ import { hashToken, printableLength, randomBase64Url, sameSecret } from "./util.
 import { refused, shut, tooFast, visitorOf } from "./visitor.ts";
 
 export { Account } from "./account.ts";
+export { Pairings } from "./pairing.ts";
 export { Counter } from "./quota.ts";
 export { Registry } from "./registry.ts";
 export { Share } from "./share.ts";
@@ -96,10 +98,14 @@ function api(
 	if (version === "photo") {
 		return dispatch(request, { GET: () => mapped(request, env, ctx, (visitor) => photo(pathname.slice(PHOTO_PATH.length), env, ctx), true) });
 	}
+	// A browser and a phone tied by a code: on a public site, where there is no password to tie them.
+	if (version === "v1" && resource === "pairings" && site.public && site.pairings > 0) {
+		return mapped(request, env, ctx, (visitor) => pairings(request, [first, second, ...rest], ctx, visitor ?? ""));
+	}
 	if (version !== "v1" || rest.length > 0) {
 		return notFound;
 	}
-	// A public site is the map alone: it has no password, keeps nothing for anyone and relays no position.
+	// A public site is the map alone: it has no password and relays no position.
 	if (site.public && !OPEN.includes(resource ?? "")) {
 		return notFound;
 	}

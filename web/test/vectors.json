@@ -39,5 +39,44 @@
 		"iv": "oKGio6Slpqeoqaqr",
 		"plaintext": "{\"v\":1,\"places\":[{\"id\":\"0b1f4c1e-7c1a-4a53-9a55-0c3f6a1f2d10\",\"name\":\"Maison\",\"position\":{\"lat\":52.5163,\"lon\":13.3777},\"kind\":\"Address\",\"role\":\"Home\",\"where\":\"Pariser Platz 1, 10117 Berlin\",\"created\":1765957000,\"updatedAt\":1765957000000},{\"id\":\"5d3b8c6a-2f0e-4c7e-8f1d-9b2a7c4e6f80\",\"name\":\"Café d’été\",\"position\":{\"lat\":52.5219,\"lon\":13.4132},\"updatedAt\":1765957100000,\"deleted\":true}]}",
 		"ct": "iaOE6SBABKqD3w3UP8guOP74YUTDa6CvT4nFXMnzoidsYFXzcuba0NQt5L-Z_FX6JjYmeeq1Ggchb7_CoPJ2KgrSvy0T741HOeRyBcN0wLZzLKwwAYcohUDn5VUUNE9zOF033SWbXR19utAbJYjQY3w3kxvPs0LbVtEaW1uNyOu4kVuOLS6kSaXnrO9Zr3f-qIdvO0dS8qHYuklop_X6HbtP0l4MnOrM3zzqMTpp8dhyJaTWAWGwsZRYagdiwNaW-clhXsFA7ydKVhs6AS1R1iup53PD65nK5EDbW0e7w8rS2FBVJXJTgislUEPmci2myJMioyAQcwQr35rIAHwSR5C-y-sTcLY1DXi1SAGlhDoMVPQoH8FRdf0PGxsdDx1XaFS8U2E06gLd6IvXOPNHHnDCUX853QVCMuVHYft9ZmDF-1p3ta56LhjsRnDDPiRSyAY4X9zuI3yV1KC2HBwfwoNafkeM8G0njU22DgHrvrCcfgx7DR3Q-jWKozcKrk6OIb27xMty5ffkhGx_OvtNn82iUZlvieXq"
+	},
+	"pairing": {
+		"description": "A browser and a phone agree on a key (ECDH on P-256). `code` is the browser's public key written short (33 bytes), which the phone reads off the screen; `phone.key` the phone's, written whole (65 bytes), which the site passes on. `id` is HKDF-SHA256 of the code (salt of 32 zero bytes, 16 bytes); `key` is HKDF-SHA256 of the agreed secret, with SHA-256(code then phone.key) as salt; `check` is four bytes made the same way under another name, read as a number, of which the last four digits are what the phone shows and the browser asks for. What they seal is AES-256-GCM as above; `sent` and `way` are a place and a way sent to the phone.",
+		"browser": {
+			"d": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw",
+			"x": "JHWxrL6MWMbpKlF5G-EULYpHJ5M6PnEdleg66V0RCvo",
+			"y": "ZQuEikGWXN5_AKJYN-xh_HjLnqrQG4QpVkzPocFYbJg"
+		},
+		"code": "AiR1say-jFjG6SpReRvhFC2KRyeTOj5xHZXoOuldEQr6",
+		"link": "https://open.example.org/#pair:AiR1say-jFjG6SpReRvhFC2KRyeTOj5xHZXoOuldEQr6",
+		"phone": {
+			"d": "BRAbJjE8R1JdaHN-iZSfqrXAy9bh7PcCDRgjLjlET1o",
+			"key": "BFp0Qtf3FUvEpiJLpg1ONOVfT9PZGPPt2RYqlDRZiVkKQIun4Aep-2GQ4TPg1F0aBEOjTUEMyMQ5cBbbGZC04Iw"
+		},
+		"agreed": "C57N-7dqd-TJInhBS1fFeKRovr-OYxGw1DR_43OF9jU",
+		"idInfo": "beyondmaps/v1/pairing/id",
+		"id": "8G1iX0I6r0Jx3K4Ty14k2A",
+		"keyInfo": "beyondmaps/v1/pairing/key",
+		"key": "P7HxOKWcgRUXJOZkTcV6Pwnwmw7VkKvgag1IK6w37GM",
+		"checkInfo": "beyondmaps/v1/pairing/check",
+		"check": "1048",
+		"hello": {
+			"aad": "beyondmaps/v1/pairing/8G1iX0I6r0Jx3K4Ty14k2A/hello",
+			"iv": "CRorPE1eb4CRorPE",
+			"plaintext": "{\"v\":1,\"name\":\"Téléphone de Zoé\"}",
+			"ct": "x3v5DC2Ngj9vFvLoMl3o0sL2oZ5kVEzEE8YUo9cEjetiBJX57LzQHYn9qzZPlVN1Mly5ng"
+		},
+		"sent": {
+			"aad": "beyondmaps/v1/pairing/8G1iX0I6r0Jx3K4Ty14k2A/sent",
+			"iv": "QENGSUxPUlVYW15h",
+			"plaintext": "{\"v\":1,\"at\":1766230000000,\"k\":\"place\",\"n\":\"Café des Sélénites\",\"p\":[46.11799,-0.42984]}",
+			"ct": "IVO5vPEhIJZzRsW2W0EBglGWL_0ulTNs2Jo4Q3mIa9bbepwnSGRFgs7-vcM1TtR5Qqa9C6yIhb49EwBczhwjgfcbS3BvqTC1azFqrslDHux-_Oexwqs9r0Jq608MgEFJIPsy2TEIDyJFFA"
+		},
+		"way": {
+			"aad": "beyondmaps/v1/pairing/8G1iX0I6r0Jx3K4Ty14k2A/sent",
+			"iv": "UVZbYGVqb3R5foOI",
+			"plaintext": "{\"v\":1,\"at\":1766230060000,\"k\":\"route\",\"m\":\"walk\",\"f\":{\"n\":\"Gare de Sainte-Lune\",\"p\":[46.1212,-0.4257]},\"to\":{\"n\":\"Café des Sélénites\",\"p\":[46.11799,-0.42984]}}",
+			"ct": "Hjg7v8KYdTQRF_SkhJhzeLoCcV61ellRTqElfrcyOA4cOGiTSUdWnJpsM1NIj2JRh9vgLhwUqJMO597ISwrBYzeGb5f_fAEuzFpBJUX9M9hxLKd9Vmym1A6K9WYX58abXvkV9geuennEmh1JjgZ7SibErgBOh4bd5Q1UXi3Y3KvqFW6YjOSb8gHzaZbmXiSvXOiSSogbL1b7pKql0PV8_2Ub7AMk13KbHHL8i26QVTkwNg"
+		}
 	}
 }

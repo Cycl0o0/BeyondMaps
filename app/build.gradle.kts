@@ -183,6 +183,8 @@ kotlin {
 tasks.withType<Test>().configureEach {
     inputs.files(rootProject.fileTree("testdata"), rootProject.file("web/test/vectors.json")).withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
     providers.systemProperty("relay.write").orNull?.let { systemProperty("relay.write", it) }
+    // The same for what the app asks of a site when a browser is linked (testdata/pairing.json, PairingTest).
+    providers.systemProperty("pairing.write").orNull?.let { systemProperty("pairing.write", it) }
 }
 
 // A site without TLS is for trying things on this computer: the final build asks none.
@@ -235,6 +237,11 @@ dependencies {
     implementation(libs.androidx.car)
     implementation(libs.androidx.car.projected)
     implementation(libs.mapbox.car)
+    // Linking a browser: the camera reads the code it shows.
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.zxing.core)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

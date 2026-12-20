@@ -28,6 +28,9 @@ export function faults(site) {
 		said.push('"public" is true for a site anyone may use without a password, and may be left out for a site of your own.');
 	}
 	const open = site?.public === true;
+	if (site?.pairings !== undefined && !(Number.isSafeInteger(site.pairings) && site.pairings >= 0 && site.pairings <= 100_000 && (open || site.pairings === 0))) {
+		said.push('"pairings" is how many browsers a public site lets be tied to a phone at a time: a whole number, 0 for none, and 500 when left out. A site of your own has none: its password ties them.');
+	}
 	const owner = site?.owner ?? NOBODY;
 	if (open ? !text(owner.name, 40) : !text(owner.name, 40) || owner.name === "") {
 		said.push('"owner.name" is how the owner is called on their own page: 1 to 40 characters.');
@@ -105,8 +108,8 @@ function read() {
 	if (wrong.length > 0) {
 		throw new Error(`${path}:\n${wrong.map((line) => `  ${line}`).join("\n")}`);
 	}
-	const { domains, owner = NOBODY, theme, source, tripadvisorSpent = 0, public: open = false, maps = [...MAPS], share = 0.3, caps = {}, funding = "", notice = "" } = site;
-	return { domains, owner: { name: owner.name, page: owner.page, picture: owner.picture }, theme, source, tripadvisorSpent, public: open, maps, share, caps, funding, notice };
+	const { domains, owner = NOBODY, theme, source, tripadvisorSpent = 0, public: open = false, maps = [...MAPS], share = 0.3, caps = {}, funding = "", notice = "", pairings = open ? 500 : 0 } = site;
+	return { domains, owner: { name: owner.name, page: owner.page, picture: owner.picture }, theme, source, tripadvisorSpent, public: open, pairings, maps, share, caps, funding, notice };
 }
 
 export const site = read();

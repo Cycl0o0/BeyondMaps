@@ -146,6 +146,7 @@ fun AppModel.addWidget(): Boolean {
 /** The app is in front: the places of the phone and of the web come together, and the list of widgets gets its picture. */
 fun AppModel.comeForward() {
     viewModelScope.launch { graph.vault.sync() }
+    watchBrowsers()
     viewModelScope.launch {
         // Once the map is drawn: this is not urgent.
         delay(8_000)

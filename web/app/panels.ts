@@ -220,6 +220,10 @@ export interface Browser {
 	current: boolean;
 }
 /** What the password opened: the linked phones, and the browsers. */
+/** This browser and a phone, on a site that knows nobody (state/pairing.ts). */
+export type PairingPanel = ReturnType<typeof pairingPanel>;
+export const pairingPanel = () => observed({ type: "pairing" as const, detent: "Full" as Detent });
+
 export type DevicesPanel = ReturnType<typeof devicesPanel>;
 export const devicesPanel = () => observed({ type: "devices" as const, detent: "Full" as Detent, devices: BUSY as Load<Device[]>, browsers: BUSY as Load<Browser[]> });
 
@@ -313,6 +317,6 @@ export const askPanel = () =>
 
 export type Panel =
 	| HomePanel | SearchPanel | ResultsPanel | PlacePanel | SourcesPanel | StopPanel | RunPanel | AlertsPanel | DirectionsPanel | StepsPanel | IncidentPanel | HerePanel | PhonePanel
-	| SavedPanel | MapPanel | SettingsPanel | UsagePanel | DevicesPanel | ReachPanel | MeasurePanel | RentalsPanel | RentalPanel | EmissionsPanel | AskPanel | WeatherPanel;
+	| SavedPanel | MapPanel | SettingsPanel | UsagePanel | DevicesPanel | PairingPanel | ReachPanel | MeasurePanel | RentalsPanel | RentalPanel | EmissionsPanel | AskPanel | WeatherPanel;
 
 export const ALL_SERVICES: Service[] = [...SERVICES];

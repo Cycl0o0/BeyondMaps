@@ -238,7 +238,7 @@ single time and not each month.
 ## A site open to all
 
 A site with `"public": true` in `site.json` has no password and knows nobody. Of everything above it answers only this,
-to anyone:
+to anyone, and what [a browser and a phone](#a-browser-and-a-phone) ask when they are linked:
 
 | Request | Answers |
 | --- | --- |
@@ -275,3 +275,80 @@ nothing xAI would fetch or run on its own. Its answers are cut to 1,000 tokens.
 The phone app built to ask through such a site (`relay` in `local.properties`) sends it the requests listed in
 [`testdata/relay.json`](../testdata/relay.json). The tests of the app write that list and those of the site hold each
 of its lines against the rules, so that neither side changes alone.
+
+## A browser and a phone
+
+On a site open to all, a browser and the phone app can be linked without the site knowing either of them. The browser
+shows a code and the phone reads it with its camera. From then on the saved places are the same on both, and the
+browser can send the phone a place or a way. What the two keep at the site is sealed with a key the site never has. A
+site does this when `pairings` in `site.json` is above 0; elsewhere all of it is 404.
+
+**The code.** The browser makes a key pair on P-256, which it can use and not read. The code is its public point
+written short (SEC 1, 33 bytes) in base64url, 44 characters, and what the page draws as a QR code is
+`https://<host>/#pair:<code>`. The site is never given the code: it knows a pairing by `id`, HKDF-SHA256 of the code's
+33 bytes (a salt of 32 zero bytes, info `beyondmaps/v1/pairing/id`, 16 bytes) in base64url. The app reads the code from
+its own screen (Yours, Link a browser) and nowhere else: opened as a page, by the camera of a phone, the link only
+says where to read it from. Before it does anything, the app names the site of the code and asks.
+
+**The key.** The phone makes a pair of its own and sends its public point whole (65 bytes, 87 characters). Both then
+have the same secret (ECDH), and from it, with SHA-256(code ‖ the phone's point) as the salt:
+
+- `key`: HKDF-SHA256, info `beyondmaps/v1/pairing/key`, 32 bytes, with which the two seal;
+- `check`: HKDF-SHA256, info `beyondmaps/v1/pairing/check`, 4 bytes read as one number, the high byte first, modulo
+  10,000 and written as four digits.
+
+Sealing is the vault's, AES-256-GCM with a random 12-byte IV and the tag appended, the additional data being
+`beyondmaps/v1/pairing/<id>/<name>`.
+
+**The digits.** The phone shows `check` and the person types it in the browser, which gives them three tries. Until
+then nothing is shared: only after the right digits does the browser keep the key and write `browser`, and only after
+opening `browser` does the phone write its places. The code can be photographed off a screen, and whoever reads it
+first is the phone of the pairing: the digits are what ties the browser to the phone in the person's hand, since
+another phone shows its digits to someone else. A second phone is answered 409 `taken` and shows none.
+
+| Request | Who | Answers |
+| --- | --- | --- |
+| `PUT /api/v1/pairings/{id}` `{tokenHash}` | a browser | 201 `{expiresAt}` · 200 asked again · 400 `invalid_pairing` · 409 `pairing_exists` · 429 `too_many_pairings` · 503 `full` |
+| `POST /api/v1/pairings/{id}/phone` `{key, tokenHash, hello}` | a phone | 201 `{}` · 400 `invalid_pairing` · 404 · 409 `taken` |
+| `GET /api/v1/pairings/{id}` | either | 200 `{phone, expiresAt, items, sent}` · 401 · 404 |
+| `DELETE /api/v1/pairings/{id}` | either | 204 · 404 |
+| `GET /api/v1/pairings/{id}/items/{name}` | either | 200 `{rev, iv, ct, updatedAt}` · 404 |
+| `PUT /api/v1/pairings/{id}/items/{name}` `{baseRev, iv, ct}` | either | 200 `{rev}` · 400 `invalid_item` · 409 `newer` `{rev}` · 409 `not_paired` · 413 |
+| `POST /api/v1/pairings/{id}/sent` `{iv, ct}` | the browser | 201 `{n}` · 400 `invalid_item` · 409 `not_paired` · 413 |
+| `GET /api/v1/pairings/{id}/sent` | the phone | 200 `{sent: [{n, iv, ct, at}]}` |
+| `DELETE /api/v1/pairings/{id}/sent/{n}` | the phone | 204 |
+
+Each side makes a token of 43 base64url characters and gives the site its hash (`tokenHash`, SHA-256 in base64url) when
+it comes; from then on it sends the token itself as `Authorization: Bearer`. A request without one is 401; a token the
+pairing does not know, or the wrong side's, is 404. In the state, `phone` is `null` until a phone has read the code,
+then `{key, hello: {iv, ct}}`; `expiresAt` is until when the code waits; `items` gives `{rev, updatedAt}` by name;
+`sent` is how many things wait for the phone.
+
+What is sealed, each under its own name:
+
+- `hello`, with the phone's point: `{"v":1,"name"}`, how the phone calls itself;
+- `browser`, an item: `{"v":1,"name"}`, how the browser calls itself (`Firefox · macOS`). It is written once, when the
+  digits were right;
+- `places`, an item: as the vault's `places`, and merged the same way;
+- `sent`, each thing the browser sends: `{"v":1,"at","k":"place","n","p":[lat,lon]}` or
+  `{"v":1,"at","k":"route","m","f"?:{"n","p"},"to":{"n","p"}}`, `m` being `drive`, `transit`, `walk` or `cycle` and
+  `at` when it was sent, in epoch milliseconds by the browser's clock. A way is sent by its two ends and the phone
+  works it out again; without `f` it starts where the phone is, and nothing says where the browser was.
+
+Nothing is pushed to a phone: the app asks while it is looked at, opens the last thing sent and keeps the others with
+its recent searches, then says it took them. It opens a sending once, whatever the site gives again, by the `at` of
+those it took; never over a trip being followed, which it waits the end of; and it reads one as it reads a link, a
+name cut to 200 characters and a point within the earth, leaving out what is not right.
+
+A code waits 10 minutes for a phone. A pairing whose browser never wrote `browser` is forgotten after an hour, on both
+sides; one that neither side used for 90 days, with what it kept. Ten things wait for the phone at most, the oldest
+giving way, for 7 days, each 24 kB at most; an item is 256 kB at most. An address may show 20 codes a day, counted as
+its other requests are, and the site holds `pairings` pairings at a time (503 `full`).
+
+The site sees the id, the two hashes, the phone's point, and sealed data with its size and its times. It serves the
+page the browser runs, and is trusted for that as any site is for its pages: what it keeps, it cannot read.
+
+The phone asks the requests listed in [`testdata/pairing.json`](../testdata/pairing.json), which the tests of the app
+write and those of the site put to it, as `relay.json` above. `test/vectors.json` holds a pairing's known answers
+(`pairing`), and [`testdata/qr.json`](../testdata/qr.json) codes as the site draws them, which the app's tests read
+back.

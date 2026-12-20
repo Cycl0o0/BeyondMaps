@@ -5,11 +5,11 @@ import type { Site } from "./shared/site.ts";
 import vectors from "./test/vectors.json" with { type: "json" };
 
 /** The site the tests are run as, whatever site.json says: an owner with a page and a picture, in a theme that is not the first, with a key that has served. */
-const site: Site = { domains: ["maps.example.org"], owner: { name: "Robin", page: "/robin", picture: "/robin.png" }, theme: "plum", source: "https://example.org/beyondmaps", tripadvisorSpent: 150, public: false, maps: ["Mapbox", "Here", "TomTom", "Esri"], share: 0.3, caps: {}, funding: "", notice: "" };
+const site: Site = { domains: ["maps.example.org"], owner: { name: "Robin", page: "/robin", picture: "/robin.png" }, theme: "plum", source: "https://example.org/beyondmaps", tripadvisorSpent: 150, public: false, pairings: 0, maps: ["Mapbox", "Here", "TomTom", "Esri"], share: 0.3, caps: {}, funding: "", notice: "" };
 const define = { __SITE__: JSON.stringify(site), __THEME__: JSON.stringify(palettes.plum), __HERE_STYLE__: "true" };
 
-/** And a public one: anyone's, with Mapbox's map alone, a few answers of Topo and none of Tripadvisor. */
-const open: Site = { domains: ["open.example.org"], owner: { name: "", page: "", picture: "" }, theme: "teal", source: "https://example.org/beyondmaps", tripadvisorSpent: 0, public: true, maps: ["Mapbox"], share: 0.3, caps: { Grok: 3, TripadvisorContent: 0 }, funding: "https://example.org/support", notice: "https://example.org/notice" };
+/** And a public one: anyone's, with Mapbox's map alone, a few answers of Topo, none of Tripadvisor, and three browsers tied to a phone at most. */
+const open: Site = { domains: ["open.example.org"], owner: { name: "", page: "", picture: "" }, theme: "teal", source: "https://example.org/beyondmaps", tripadvisorSpent: 0, public: true, pairings: 3, maps: ["Mapbox"], share: 0.3, caps: { Grok: 3, TripadvisorContent: 0 }, funding: "https://example.org/support", notice: "https://example.org/notice" };
 
 const defineOpen = { __SITE__: JSON.stringify(open), __THEME__: JSON.stringify(palettes.teal), __HERE_STYLE__: "false" };
 

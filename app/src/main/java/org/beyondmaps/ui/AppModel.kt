@@ -111,6 +111,9 @@ class AppModel(val graph: Graph) : ViewModel() {
         private set
 
     private var asking: Job? = null
+
+    /** Asks the linked browsers what they sent, for as long as the app is looked at (PairModel.kt). */
+    internal var browsers: Job? = null
     private var boardAt: Pair<LatLon, Long>? = null
     private var timesAt: Pair<LatLon, Long>? = null
     /** The shared vehicles of the transit view, the area they were asked for, and where the home card asked last. */

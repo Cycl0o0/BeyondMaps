@@ -18,8 +18,9 @@ import org.beyondmaps.data.SavedPlaces
 import org.beyondmaps.data.ServiceException
 import org.beyondmaps.data.Settings
 
+/** The saved places as they are sealed: for the person's own site, and for a browser this phone is paired with. */
 @Serializable
-private data class Places(val v: Int = 1, val places: List<SavedPlace> = emptyList())
+internal data class Places(val v: Int = 1, val places: List<SavedPlace> = emptyList())
 
 @Serializable
 private data class Phone(val v: Int = 1, val secret: String? = null, val name: String? = null)

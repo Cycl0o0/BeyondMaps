@@ -28,6 +28,8 @@ app speaks English and French.
   Google Maps Timeline and GPX, GPX export, and the story of your year (Maps’Wrapped).
 - **Live sharing** of your position through a site of your own, sealed on the phone: the server passes on what it
   cannot read. A place or a route can be sent as a link in the same way.
+- **A browser linked to the phone.** A BeyondMaps site shows a code, the phone reads it: the saved places are then the
+  same on both, and a place or a route found on the large screen is sent to the phone. Sealed between the two.
 - **How far?** What can be reached in 15 to 60 minutes. **Measure.** Distances, areas, climbs.
 - **Four base maps.** Mapbox Standard, HERE Berlin, TomTom Street and ArcGIS Navigation, by day, by night and from
   above.
@@ -229,7 +231,7 @@ your own keys. It is one of two things:
   sharing screen, by the site's address and its password.
 - **A site open to all**: the map alone, without a password, for anyone who comes, each visitor being held to a part of
   what the site may ask of your keys. The `ready` builds of the [releases](#releases) ask their services through such
-  a site.
+  a site, and a browser open on it can be linked to the app by a code it shows.
 
 What the phone and the site have agreed on is written in [`web/CONTRACT.md`](web/CONTRACT.md).
 
@@ -248,6 +250,11 @@ A `ready` build asks the services through the site it was built for, as a browse
 site sees the address a question comes from and the question itself, passes it on in its own name, and keeps neither.
 It counts what each address takes in a day, under a number made from the address and a secret of the day, and throws
 both away the next day.
+
+A browser linked to the phone has your saved places too, and what it sends the phone passes through the site it is
+open on. Both are sealed with a key that the phone and the browser agree on through the code, which the site never
+has. The app asks for the camera to read that code, and for nothing else: it looks at each picture for a code and
+keeps none. The code can be pasted instead.
 
 ## Tests
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Writes test/vectors.json: the known answers of the share protocol, of the password and of the vault, which the tests
+// Writes test/vectors.json: the known answers of the share protocol, of the password, of the vault and of a pairing, which the tests
 // of this site and those of the phone (app/src/test) both read. They come from Node's own crypto, not from the code they
 // check. Everything in them is made up: the site, the people, the places, the password.
 //
 //   node scripts/vectors.mjs
-import { createCipheriv, createHash, hkdfSync, pbkdf2Sync } from "node:crypto";
+import { createCipheriv, createECDH, createHash, hkdfSync, pbkdf2Sync } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
 const b64 = (bytes) => Buffer.from(bytes).toString("base64url");
@@ -77,6 +77,34 @@ const places = JSON.stringify({
 	],
 });
 
+// ----- a browser and a phone -----
+
+const OPEN_SITE = "https://open.example.org";
+/** Each a half of a key agreement on P-256, from a number that is no one's secret. */
+const half = (first, step) => {
+	const ecdh = createECDH("prime256v1");
+	ecdh.setPrivateKey(counted(32, first, step));
+	return ecdh;
+};
+const browser = half(3, 7);
+const phone = half(5, 11);
+const browserPoint = browser.getPublicKey();
+const code = browser.getPublicKey(null, "compressed");
+const phoneKey = phone.getPublicKey();
+const agreed = phone.computeSecret(browserPoint);
+const pairingId = b64(derive(code, "beyondmaps/v1/pairing/id", 16));
+const pairingSalt = createHash("sha256").update(Buffer.concat([code, phoneKey])).digest();
+const pairingKey = Buffer.from(hkdfSync("sha256", agreed, pairingSalt, "beyondmaps/v1/pairing/key", 32));
+const pairingCheck = String(Buffer.from(hkdfSync("sha256", agreed, pairingSalt, "beyondmaps/v1/pairing/check", 4)).readUInt32BE(0) % 10_000).padStart(4, "0");
+const helloAad = `beyondmaps/v1/pairing/${pairingId}/hello`;
+const helloIv = counted(12, 9, 17);
+const hello = JSON.stringify({ v: 1, name: "Téléphone de Zoé" });
+const sentAad = `beyondmaps/v1/pairing/${pairingId}/sent`;
+const sentIv = counted(12, 0x40, 3);
+const sent = JSON.stringify({ v: 1, at: 1766230000000, k: "place", n: "Café des Sélénites", p: [46.11799, -0.42984] });
+const wayIv = counted(12, 0x51, 5);
+const way = JSON.stringify({ v: 1, at: 1766230060000, k: "route", m: "walk", f: { n: "Gare de Sainte-Lune", p: [46.1212, -0.4257] }, to: { n: "Café des Sélénites", p: [46.11799, -0.42984] } });
+
 const vectors = {
 	description:
 		"Known answers for the share protocol of BeyondMaps, version 1, written by scripts/vectors.mjs. base64url without padding; HKDF-SHA256 with a salt of 32 zero bytes; AES-256-GCM with the 16-byte tag appended to the ciphertext and aad as additional data.",
@@ -119,6 +147,24 @@ const vectors = {
 		iv: b64(vaultIv),
 		plaintext: places,
 		ct: b64(seal(vaultKey, vaultIv, vaultAad, places)),
+	},
+	pairing: {
+		description:
+			"A browser and a phone agree on a key (ECDH on P-256). `code` is the browser's public key written short (33 bytes), which the phone reads off the screen; `phone.key` the phone's, written whole (65 bytes), which the site passes on. `id` is HKDF-SHA256 of the code (salt of 32 zero bytes, 16 bytes); `key` is HKDF-SHA256 of the agreed secret, with SHA-256(code then phone.key) as salt; `check` is four bytes made the same way under another name, read as a number, of which the last four digits are what the phone shows and the browser asks for. What they seal is AES-256-GCM as above; `sent` and `way` are a place and a way sent to the phone.",
+		browser: { d: b64(browser.getPrivateKey()), x: b64(browserPoint.subarray(1, 33)), y: b64(browserPoint.subarray(33)) },
+		code: b64(code),
+		link: `${OPEN_SITE}/#pair:${b64(code)}`,
+		phone: { d: b64(phone.getPrivateKey()), key: b64(phoneKey) },
+		agreed: b64(agreed),
+		idInfo: "beyondmaps/v1/pairing/id",
+		id: pairingId,
+		keyInfo: "beyondmaps/v1/pairing/key",
+		key: b64(pairingKey),
+		checkInfo: "beyondmaps/v1/pairing/check",
+		check: pairingCheck,
+		hello: { aad: helloAad, iv: b64(helloIv), plaintext: hello, ct: b64(seal(pairingKey, helloIv, helloAad, hello)) },
+		sent: { aad: sentAad, iv: b64(sentIv), plaintext: sent, ct: b64(seal(pairingKey, sentIv, sentAad, sent)) },
+		way: { aad: sentAad, iv: b64(wayIv), plaintext: way, ct: b64(seal(pairingKey, wayIv, sentAad, way)) },
 	},
 };
 writeFileSync(new URL("../test/vectors.json", import.meta.url), `${JSON.stringify(vectors, null, "\t")}\n`);

@@ -84,7 +84,7 @@ fun Field(value: String, hint: String, modifier: Modifier = Modifier, hidden: Bo
 
 /** The one thing to do in a block: on the accent, as wide as it. */
 @Composable
-private fun Wide(text: String, busy: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun Wide(text: String, busy: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     val t = tints
     Box(
         Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(Corners.button).background(if (enabled) t.action else t.fill).tap(shape = Corners.button, enabled = enabled && !busy, onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp),

@@ -64,6 +64,7 @@ cp site.example.json site.json
 | `share` | Optional. The part of each service's free monthly allowance the site may take, from above 0 to 1. Left out, `0.3`: the rest is left to the phone, which uses the same keys and counts apart. |
 | `caps` | Optional. A number of its own for some products, in place of that share: `{"HereSearch": 4000, "Grok": 300}` lets the site ask HERE 4,000 searches and Topo 300 answers a month. `0` shuts a product. The names are those of `shared/products.ts`, and the settings of the app list them with what was taken. |
 | `public` | Optional. `true` for [a site open to all](#a-site-open-to-all). |
+| `pairings` | Optional, on a site open to all. How many browsers it holds linked to a phone at a time: `500` when left out, `0` to link none. |
 | `funding`, `notice` | Optional. Two https addresses the app links to in its settings: where those who use the site can help pay for it, and where it says who runs it. A site open to all also shows the first beside what it has taken of each service. |
 
 The file is read by `scripts/site.mjs` when the site is built, which says what is wrong with it in plain words. Its
@@ -75,10 +76,18 @@ included. That is what `source` is for, and `npm run deploy` refuses to go on wh
 ## A site open to all
 
 With `"public": true` the site has no password: anyone who opens it has the map, with your keys, which stay on the
-server. It is the map and nothing else. It keeps nothing for anyone, has no account, no vault and no linked phone, and
-relays no position: the pages of a live position and of an invitation are not there. What a visitor keeps (their saved
-places, their recent searches, their settings) stays in their own browser. A place or a route can still be sent as a
-link, of which the server keeps nothing at all.
+server. It is the map and little else. It has no account and no vault, and relays no position: the pages of a live
+position and of an invitation are not there. What a visitor keeps (their saved places, their recent searches, their
+settings) stays in their own browser. A place or a route can still be sent as a link, of which the server keeps
+nothing at all.
+
+**A browser and a phone.** A visitor who has the app can link the two: the browser shows a code (Yours, Your phone),
+the app reads it with the camera (Yours, Link a browser) and shows four digits to type in the browser. Their saved
+places are then the same on both, and a place or a route found in the browser is sent to the phone, where it opens the
+next time the app is looked at. This is the one thing a public site keeps for someone, and it cannot read it: the two
+seal it with a key they agreed on through the code, which never reaches the server. Nobody is named, there is no
+account, and a pairing nobody uses for 90 days is deleted. `"pairings": 0` in `site.json` leaves all of it out.
+[CONTRACT.md](CONTRACT.md#a-browser-and-a-phone) has the details.
 
 ```json
 {
@@ -282,11 +291,13 @@ The tests need no key, no password and no network: what the services answer is r
 [`../testdata/`](../testdata/README.md), answers in each service's own format, all of them made up, which the tests of
 the phone app read too. `../testdata/relay.json` lists what the phone app asks through a site, and is held here
 against what the site passes on; what the web app asks is held against it the same way (`test/logic/asked.test.ts`).
+`../testdata/pairing.json` lists what the app asks when a browser is linked, and each request is put to the site;
+`../testdata/qr.json` holds codes as the site draws them, which the app's tests read back with its own reader.
 They run as two made-up sites which `vitest.config.ts` describes: `maps.example.org`,
 a site of one's own, and `open.example.org`, a site open to all.
 
-`test/vectors.json` holds the known answers of the share protocol, of the password and of the vault. The tests of the
-phone app read the same file, which is how the two are kept to one protocol. `node scripts/vectors.mjs` writes it again,
+`test/vectors.json` holds the known answers of the share protocol, of the password, of the vault and of a browser
+linked to a phone. The tests of the phone app read the same file, which is how the two are kept to one protocol. `node scripts/vectors.mjs` writes it again,
 with Node's own cryptography and not with the code it checks.
 
 ## What `npm run generate` does
@@ -302,7 +313,7 @@ style.
 | --- | --- |
 | `app/` | The map application: `core/` what it knows, `data/` what it asks of the services, `map/` the map, `model/` and `state/` what it holds, `ui/` what is seen. |
 | `open/` | The pages anyone may open: sign-in, a live position, an invitation, a place or a route. |
-| `shared/` | What both use: the protocol, the themes, the fonts. |
-| `src/` | The Worker: the pages, the sessions, the relay, the vault, the map services and their counters. |
+| `shared/` | What both use: the protocol, the themes, the fonts, and the code a browser shows a phone (`pairing.ts`, `qr.ts`). |
+| `src/` | The Worker: the pages, the sessions, the relay, the vault, the map services and their counters, the browsers linked to a phone. |
 | `scripts/` | The commands above. |
 | `test/` | `logic/` for the application and `worker/` for the server, as a site of one's own; `open-logic/` and `open/` for the same two as a site open to all. |

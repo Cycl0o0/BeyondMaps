@@ -1,6 +1,7 @@
 /**
  * The key of the vault, kept by the browser in a form that can be used and not read. It is left here by the login and
- * taken by the app; signing out clears it.
+ * taken by the app; signing out clears it. The key a browser and a phone agreed on is kept the same way, under a name
+ * of its own (app/state/pairing.ts).
  */
 const BASE = "beyondmaps";
 const STORE = "keys";
@@ -28,22 +29,22 @@ async function run<T>(mode: IDBTransactionMode, act: (store: IDBObjectStore) => 
 	}
 }
 
-export async function keepVaultKey(key: CryptoKey): Promise<void> {
-	await run("readwrite", (store) => store.put(key, NAME));
+export async function keepVaultKey(key: CryptoKey, name = NAME): Promise<void> {
+	await run("readwrite", (store) => store.put(key, name));
 }
 
 /** Null when the browser has forgotten it: what is shared with the phone cannot be read then. */
-export async function vaultKey(): Promise<CryptoKey | null> {
+export async function vaultKey(name = NAME): Promise<CryptoKey | null> {
 	try {
-		return ((await run("readonly", (store) => store.get(NAME))) as CryptoKey | undefined) ?? null;
+		return ((await run("readonly", (store) => store.get(name))) as CryptoKey | undefined) ?? null;
 	} catch {
 		return null;
 	}
 }
 
-export async function dropVaultKey(): Promise<void> {
+export async function dropVaultKey(name = NAME): Promise<void> {
 	try {
-		await run("readwrite", (store) => store.delete(NAME));
+		await run("readwrite", (store) => store.delete(name));
 	} catch {
 		// Nothing was kept.
 	}

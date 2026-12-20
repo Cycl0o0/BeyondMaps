@@ -57,6 +57,7 @@ export default defineConfig({
 			Registry: exports.durableObject({ storage: "sqlite" }),
 			Account: exports.durableObject({ storage: "sqlite" }),
 			Counter: exports.durableObject({ storage: "sqlite" }),
+			Pairings: exports.durableObject({ storage: "sqlite" }),
 		},
 	},
 });

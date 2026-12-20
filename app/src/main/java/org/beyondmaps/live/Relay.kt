@@ -116,6 +116,67 @@ class Relay(private val http: Http) {
         if ("\"newer\"" in e.message.orEmpty()) null else throw e
     }
 
+    // ----- A browser and this phone (web/CONTRACT.md, "A browser and a phone") -----
+
+    /** How the site took the phone's half of a pairing. */
+    enum class Joined { Done, /** Another phone had read the code. */ Taken, /** The code is over, or the site pairs nothing. */ Gone }
+
+    /** What the site says of a pairing: the revision of what the two keep there, by name, and how many things wait for the phone. */
+    class PairingState(val items: Map<String, Long>, val sent: Int)
+
+    /** Something a browser sent, as the site keeps it. */
+    class Waiting(val n: Long, val sealed: Sealed)
+
+    /** The phone has read a code: its half, what it will be known by, and a first word sealed for the browser. */
+    suspend fun join(server: String, id: String, phoneKey: String, token: String, hello: Sealed): Joined = try {
+        ask("POST", "$server/api/v1/pairings/$id/phone", null, buildJsonObject {
+            put("key", phoneKey)
+            put("tokenHash", Sealing.mark(token))
+            put("hello", buildJsonObject { put("iv", hello.iv); put("ct", hello.ct) })
+        })
+        Joined.Done
+    } catch (e: ServiceException) {
+        if (e.failure == Failure.NotFound) Joined.Gone else if ("\"taken\"" in e.message.orEmpty()) Joined.Taken else throw e
+    }
+
+    /** Null when the site knows no such pairing: it was undone, or forgotten. */
+    suspend fun pairing(server: String, id: String, token: String): PairingState? = try {
+        ask("GET", "$server/api/v1/pairings/$id", token).let { a ->
+            PairingState((a["items"] as? JsonObject).orEmpty().mapValues { it.value["rev"].num?.toLong() ?: 0 }, a["sent"].num?.toInt() ?: 0)
+        }
+    } catch (e: ServiceException) {
+        if (e.failure == Failure.NotFound) null else throw e
+    }
+
+    /** Null when the two keep nothing by this name yet. */
+    suspend fun item(server: String, id: String, token: String, name: String): VaultItem? = try {
+        ask("GET", "$server/api/v1/pairings/$id/items/$name", token).let { v ->
+            VaultItem(v["rev"].num?.toLong() ?: throw ServiceException(Failure.BadAnswer, NAME), Sealed(v["iv"].str.orEmpty(), v["ct"].str.orEmpty()))
+        }
+    } catch (e: ServiceException) {
+        if (e.failure == Failure.NotFound) null else throw e
+    }
+
+    /** Null when the browser wrote since [from]: to be read again and merged. */
+    suspend fun keep(server: String, id: String, token: String, name: String, from: Long, item: Sealed): Long? = try {
+        ask("PUT", "$server/api/v1/pairings/$id/items/$name", token, buildJsonObject { put("baseRev", from); put("iv", item.iv); put("ct", item.ct) })["rev"].num?.toLong()
+    } catch (e: ServiceException) {
+        if ("\"newer\"" in e.message.orEmpty()) null else throw e
+    }
+
+    /** What the browser sent and this phone has not taken, the oldest first. */
+    suspend fun sent(server: String, id: String, token: String): List<Waiting> =
+        ask("GET", "$server/api/v1/pairings/$id/sent", token)["sent"].list.mapNotNull { s -> s["n"].num?.toLong()?.let { Waiting(it, Sealed(s["iv"].str.orEmpty(), s["ct"].str.orEmpty())) } }
+
+    /** The phone has what was sent, up to [n]. */
+    suspend fun took(server: String, id: String, token: String, n: Long) {
+        ask("DELETE", "$server/api/v1/pairings/$id/sent/$n", token)
+    }
+
+    suspend fun unpair(server: String, id: String, token: String) {
+        ask("DELETE", "$server/api/v1/pairings/$id", token)
+    }
+
     private companion object {
         const val NAME = "relay"
     }

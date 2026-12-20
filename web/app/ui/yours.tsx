@@ -8,11 +8,13 @@ import { hasOtherPlaces, hasWeather, mapAccess } from "../graph.ts";
 import { lack } from "../map/bases.ts";
 import type { MapView } from "../../shared/standard.ts";
 import { setAvoid } from "../model/directions.ts";
+import { openPairing } from "../model/pairing.ts";
 import { ageOf, isLive, openPhone, phone } from "../model/phone.ts";
 import { openSaved } from "../model/places.ts";
 import { back, tell } from "../model/stack.ts";
 import { exportFile, importFile, loadDevices, loadUsage, openDevices, openSavedList, openUsage, signOut, unlink } from "../model/yours.ts";
 import type { Browser, Device, DevicesPanel, IncidentPanel, Used, UsagePanel } from "../panels.ts";
+import { pairing, pairs } from "../state/pairing.ts";
 import { removePlace, ROLES, saved, savePlace, type SavedPlace } from "../state/places.ts";
 import { distanceTo } from "../state/position.ts";
 import { clearRecents } from "../state/recents.ts";
@@ -115,14 +117,21 @@ export const SettingsHead = () => <TitleHead title={say("yours")} onClose={back}
 export function SettingsBody() {
 	const lead = (title: Text, under: JSX.Element, disc: JSX.Element, go: () => void) => <ListRow title={say(title)} under={under} lead={disc} trailing={<Forward />} onClick={go} />;
 	const s = settings;
+	/** The phone this browser is paired with, or what pairing one gives. */
+	const phoneLine = () => {
+		const now = pairing();
+		if (now.is !== "linked") return say("pair_row");
+		return now.phone ? say("linked_to", now.phone) : say("pair_since", new Intl.DateTimeFormat(locale(), { dateStyle: "medium" }).format(now.since));
+	};
 	return (
 		<>
 			{lead("saved_places", <Under>{saved().length}</Under>, <RoleDisc role="Favorite" kind="Place" />, openSavedList)}
-			{/* A public site knows nobody: no phone shows itself there, and nothing is linked to it. */}
+			{/* A public site knows nobody: no phone shows itself there. One can be paired with this browser, by a code. */}
 			<Show when={!site.public}>
 				<PhoneRow />
 				{lead("devices", <Under>{say("devices_about")}</Under>, <IconDisc icon={icons.Link} look="work" />, openDevices)}
 			</Show>
+			<Show when={pairs}>{lead("your_phone", <Under>{phoneLine()}</Under>, <IconDisc icon={icons.Device2} look="work" />, openPairing)}</Show>
 			{lead("services", <Under>{say("services_about")}</Under>, <StripesDisc />, openUsage)}
 			<VaultNotice />
 			<Heading text={say("directions")} class="yours-head" />
@@ -161,7 +170,7 @@ export function SettingsBody() {
 			/>
 			<Toggle title={say("technical")} about={say("technical_about")} on={s().technical} onChange={(technical) => changeSettings({ technical })} />
 			<Heading text={say("privacy")} class="yours-head" />
-			<p class="yours-text small soft">{say(site.public ? "privacy_open" : "privacy_web")}</p>
+			<p class="yours-text small soft">{site.public ? `${say(pairs ? "privacy_open_phone" : "privacy_open_alone")} ${say("privacy_open")}` : say("privacy_web")}</p>
 			<div class="yours-buttons">
 				<WordButton
 					text={say("clear_recents")}

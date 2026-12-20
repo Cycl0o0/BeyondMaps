@@ -89,10 +89,10 @@ const [all, setAll] = createSignal<SavedPlace[]>([]);
 export const allPlaces = all;
 export const saved = createRoot(() => createMemo(() => all().filter((p) => !p.deleted)));
 
-let changed = () => {};
-/** Called after each change made here: there is something to send. */
+const changed: (() => void)[] = [];
+/** Called after each change made here: there is something to keep, and to send. */
 export const whenPlacesChange = (then: () => void): void => {
-	changed = then;
+	changed.push(then);
 };
 
 /** Takes the places as they are after those of the phone were merged in. */
@@ -102,7 +102,7 @@ export const takePlaces = (merged: SavedPlace[]): void => {
 
 function change(next: SavedPlace[]): void {
 	setAll(next);
-	changed();
+	for (const then of changed) then();
 }
 
 export function savedAt(position: LatLon): SavedPlace | null {

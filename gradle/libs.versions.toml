@@ -12,6 +12,8 @@ serialization = "1.9.0"
 okhttp = "4.12.0"
 mapbox = "11.37.0"
 car = "1.7.0"
+camera = "1.7.0"
+zxing = "3.5.4"
 junit = "4.13.2"
 # The watch (Wear OS).
 wearCompose = "1.6.2"
@@ -48,6 +50,11 @@ mapbox-car = { module = "com.mapbox.extension:maps-androidauto-ndk27", version.r
 androidx-car = { module = "androidx.car.app:app", version.ref = "car" }
 androidx-car-projected = { module = "androidx.car.app:app-projected", version.ref = "car" }
 androidx-car-testing = { module = "androidx.car.app:app-testing", version.ref = "car" }
+# To read the code a browser shows: the camera, and what finds the code in its picture.
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 junit = { module = "junit:junit", version.ref = "junit" }
 # The watch, and what the phone says to it.
 wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wearCompose" }

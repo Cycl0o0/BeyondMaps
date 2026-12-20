@@ -45,6 +45,7 @@ import org.beyondmaps.history.MonthStory
 import org.beyondmaps.history.Trip
 import org.beyondmaps.history.Visit
 import org.beyondmaps.history.YearStory
+import org.beyondmaps.live.PairCode
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -289,6 +290,27 @@ class SharePanel : Panel(Detent.Full) {
     var busy by mutableStateOf(false)
     var failure by mutableStateOf<Failure?>(null)
 }
+/** Where linking a browser is at. */
+sealed interface PairStep {
+    /** The browsers linked, and the ways to link one more. */
+    data object Browsers : PairStep
+
+    /** The camera looks for a code. */
+    data object Scan : PairStep
+
+    /** A code was read: nothing is done with it before the person says so. */
+    data class Confirm(val code: PairCode) : PairStep
+
+    /** The digits of this pairing are on the screen, for the browser to hear. */
+    data class Digits(val id: String) : PairStep
+}
+
+/** A browser linked to this phone by the code it shows. [said]: what there is to tell, as a text of the app. */
+class PairPanel(val step: PairStep = PairStep.Browsers) : Panel(Detent.Full) {
+    var busy by mutableStateOf(false)
+    var said by mutableStateOf<Int?>(null)
+}
+
 class UsagePanel : Panel(Detent.Full) {
     /** Through a site that asks in the app's place: what it says it has taken. */
     var taken by mutableStateOf<Load<List<Taken>>?>(null)

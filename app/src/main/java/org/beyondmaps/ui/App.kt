@@ -233,6 +233,7 @@ private fun Panels(
     is PlacePanel -> PanelFrame(head, { PlaceHead(model, panel) }) { PlaceBody(model, panel, saved.firstOrNull { org.beyondmaps.core.Geodesy.quick(it.position, panel.found.best.position) < 25 }, settings.technical, settings.mode, padding) }
     is HerePanel -> PanelFrame(head, { HereHead(model, panel) }) { HereBody(model, panel, model.fix.collectAsStateWithLifecycle().value, saved.any { s -> s.role == org.beyondmaps.data.Role.Parked && (model.graph.location.distanceTo(s.position) ?: 1e6) < 30 }, padding) }
     is SharePanel -> PanelFrame(head, { ShareHead(model) }) { ShareBody(model, panel, settings, padding) }
+    is PairPanel -> PanelFrame(head, { PairHead(model, panel) }) { PairBody(model, panel, padding) }
     is TimelinePanel -> PanelFrame(head, { TimelineHead(model, panel) }) { TimelineBody(model, panel, settings, model.graph.location.always, padding, record) }
     is CalendarPanel -> PanelFrame(head, { CalendarHead(model, panel) }) { CalendarBody(model, panel, padding) }
     is YearPanel -> PanelFrame(head, { YearHead(model, panel) }) { YearBody(model, panel, settings, padding) }

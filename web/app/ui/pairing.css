@@ -1,0 +1,56 @@
+/* ----- this browser and the phone ----- */
+
+.pair-text {
+	padding: 10px 18px 4px;
+}
+/* Dark on light whatever the theme: that is how a camera reads it. The margin is part of the code. */
+.pair-code {
+	display: block;
+	width: min(236px, 100% - 36px);
+	margin: 10px auto 16px;
+	border-radius: var(--corner-button);
+	background: #ffffff;
+}
+.pair-code path {
+	fill: #000000;
+}
+.pair-steps {
+	margin: 0;
+	padding: 0 18px 8px 44px;
+	list-style: decimal;
+}
+.pair-steps li {
+	padding: 3px 0 3px 2px;
+}
+.pair-steps li::marker {
+	color: var(--soft);
+	font-variant-numeric: tabular-nums;
+}
+.pair-digits {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px 18px 8px;
+}
+.pair-digits input {
+	width: 7.2em;
+	padding: 12px 0 12px 0.34em;
+	border-radius: var(--corner-button);
+	background: var(--fill);
+	caret-color: var(--tint);
+	font-size: 30px;
+	line-height: 38px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.34em;
+	text-align: center;
+	user-select: text;
+	-webkit-user-select: text;
+}
+.pair-digits input:focus-visible {
+	outline: 2px solid var(--tint);
+	outline-offset: 2px;
+}
+.pair-wrong {
+	color: var(--closed);
+}

@@ -64,6 +64,7 @@ import org.beyondmaps.history.Need
 import org.beyondmaps.history.Recorder
 import org.beyondmaps.live.Accounts
 import org.beyondmaps.live.MapPicture
+import org.beyondmaps.live.Pairings
 import org.beyondmaps.live.Presence
 import org.beyondmaps.live.Relay
 import org.beyondmaps.live.Shares
@@ -176,6 +177,7 @@ class Graph(val context: Context, /** The person's own keys, as they were kept w
     val accounts = Accounts(relay, context.getSharedPreferences("account", Context.MODE_PRIVATE), Build.MODEL)
     val shares = Shares(context, context.filesDir, scope, relay, accounts) { settings.state.value }
     val vault = Vault(relay, accounts, saved, shares, { settings.state.value }, scope)
+    val pairings = Pairings(relay, context.getSharedPreferences("pairings", Context.MODE_PRIVATE), saved.all, saved::take, Build.MODEL, scope)
     val presence = Presence(context.getSharedPreferences("presence", Context.MODE_PRIVATE), scope, saved.items, { settings.state.value.live || shares.running.isNotEmpty() || PositionWidget.placed }, { places.addressBy(it, Service.Mapbox) })
     val recorder = Recorder(context, history, scope, { settings.state.value.takeIf { it.history }?.historyDetail }, ::need, location::accept)
     val pictures = MapPicture(context)

@@ -198,14 +198,14 @@ private fun DayMenu(model: AppModel, p: TimelinePanel, open: Boolean, onClose: (
     if (sure) Sure(stringResource(R.string.erase_day_sure, dayName(p.date)), onDismiss = { sure = false }) { sure = false; model.eraseDay(p) }
 }
 
-/** Asks before something that cannot be undone. */
+/** Asks before something that cannot be undone. [yes]: the word for doing it. */
 @Composable
-fun Sure(question: String, onDismiss: () -> Unit, onYes: () -> Unit) {
+fun Sure(question: String, onDismiss: () -> Unit, yes: String = stringResource(R.string.erase), onYes: () -> Unit) {
     val t = tints
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = t.card,
         text = { Text(question, style = Type.body) },
-        confirmButton = { TextButton(onYes) { Text(stringResource(R.string.erase), color = t.closed, style = Type.label) } },
+        confirmButton = { TextButton(onYes) { Text(yes, color = t.closed, style = Type.label) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel), color = t.tint, style = Type.label) } },
     )
 }

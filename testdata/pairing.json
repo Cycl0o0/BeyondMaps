@@ -1,0 +1,10 @@
+[
+  {"method":"POST","path":"/api/v1/pairings/<id>/phone","sends":["hello.ct","hello.iv","key","tokenHash"],"as":"nobody"},
+  {"method":"GET","path":"/api/v1/pairings/<id>","sends":[],"as":"phone"},
+  {"method":"GET","path":"/api/v1/pairings/<id>/items/browser","sends":[],"as":"phone"},
+  {"method":"PUT","path":"/api/v1/pairings/<id>/items/places","sends":["baseRev","ct","iv"],"as":"phone"},
+  {"method":"GET","path":"/api/v1/pairings/<id>/items/places","sends":[],"as":"phone"},
+  {"method":"GET","path":"/api/v1/pairings/<id>/sent","sends":[],"as":"phone"},
+  {"method":"DELETE","path":"/api/v1/pairings/<id>/sent/<n>","sends":[],"as":"phone"},
+  {"method":"DELETE","path":"/api/v1/pairings/<id>","sends":[],"as":"phone"}
+]

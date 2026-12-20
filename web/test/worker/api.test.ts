@@ -884,3 +884,27 @@ describe("a share without an end", () => {
 		expect(await error(sixth.response)).toBe("too_many_shares");
 	});
 });
+
+describe("a site of one's own", () => {
+	it("pairs no browser with a phone by a code: its password does that", async () => {
+		const id = "8G1iX0I6r0Jx3K4Ty14k2A";
+		const token = "A".repeat(43);
+		const sealed = { iv: "A".repeat(16), ct: "A".repeat(40) };
+		const asked: [string, string, unknown?][] = [
+			["PUT", `/api/v1/pairings/${id}`, { tokenHash: token }],
+			["GET", `/api/v1/pairings/${id}`],
+			["POST", `/api/v1/pairings/${id}/phone`, { key: "A".repeat(87), tokenHash: token, hello: sealed }],
+			["GET", `/api/v1/pairings/${id}/items/places`],
+			["PUT", `/api/v1/pairings/${id}/items/places`, { baseRev: 0, ...sealed }],
+			["POST", `/api/v1/pairings/${id}/sent`, sealed],
+			["DELETE", `/api/v1/pairings/${id}`],
+		];
+		for (const [method, path, json] of asked) {
+			const response = await call(method, path, { bearer: token, ...(json ? { json } : {}) });
+			expect(response.status, `${method} ${path}`).toBe(404);
+			expect(await error(response), `${method} ${path}`).toBe("not_found");
+		}
+		// And nothing of it was kept.
+		expect(await runInDurableObject(exports.Pairings.getByName("pairings"), (_all, state) => state.storage.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM pairings").one().n)).toBe(0);
+	});
+});

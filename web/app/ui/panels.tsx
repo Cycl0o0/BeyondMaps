@@ -10,6 +10,7 @@ import { say } from "../words.ts";
 import { PanelFrame } from "./card.tsx";
 import { DirectionsBody, DirectionsHead, StepsBody, StepsHead } from "./directions.tsx";
 import { HomeBody, HomeHead } from "./home.tsx";
+import { PairingBody, PairingHead } from "./pairing.tsx";
 import { PhoneBody, PhoneHead } from "./phone.tsx";
 import { PlaceBody, PlaceHead, SourcesBody, SourcesHead } from "./place.tsx";
 import { HereBody, HereHead } from "./point.tsx";
@@ -68,6 +69,8 @@ export function contentOf(p: Panel): JSX.Element {
 			return <PanelFrame of={p} head={<UsageHead />}><UsageBody of={p} /></PanelFrame>;
 		case "devices":
 			return <PanelFrame of={p} head={<DevicesHead />}><DevicesBody of={p} /></PanelFrame>;
+		case "pairing":
+			return <PanelFrame of={p} head={<PairingHead />}><PairingBody /></PanelFrame>;
 		case "weather":
 			return <PanelFrame of={p} head={<WeatherHead of={p} />}><WeatherBody of={p} /></PanelFrame>;
 		case "ask":

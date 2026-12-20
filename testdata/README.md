@@ -127,6 +127,16 @@ or to arrive, places to go by). The tests of the app write it and hold what the 
 those of the web version hold it against what the site passes on, which is nothing else
 (`web/test/open/relay.test.ts`, `web/test/worker/relay.test.ts`). `make.mjs` leaves it alone.
 
+## A browser linked to the phone
+
+`pairing.json` lists what the phone app asks of a site when a browser is linked to it, one request of each kind, with
+the names of what it sends. The tests of the app write it (`PairingTest`) and those of the site put each request to
+the site (`web/test/open/pairing.test.ts`).
+
+`qr.json` holds five texts and the code the site draws for each, row by row, `1` for a dark square. The tests of the
+site hold it against what it draws (`web/test/logic/qr.test.ts`), and those of the app turn each into a picture and
+read it back (`CodeReaderTest`).
+
 ## What is not as a service would have it
 
 A made-up answer is shorter than a real one: it has what the apps read and enough of the rest to look like itself,

@@ -3,6 +3,7 @@ import { whenSignedOut } from "../data/http.ts";
 import { fix, startPosition } from "../state/position.ts";
 import { dark, shades } from "../state/look.ts";
 import { site } from "../../shared/site.ts";
+import { isPaired } from "../state/pairing.ts";
 import { followVault, keepHere } from "../state/vault.ts";
 import { settings } from "../state/settings.ts";
 import { saved } from "../state/places.ts";
@@ -11,6 +12,7 @@ import { lookAround } from "./here.ts";
 import { forgetTimes, refreshHome } from "./home.ts";
 import { openAsked } from "./links.ts";
 import { followMap } from "./map.ts";
+import { beginPairing } from "./pairing.ts";
 import { followPhone } from "./phone.ts";
 import { followHistory, panel } from "./stack.ts";
 import { refreshRentalsPanel } from "./rentals.ts";
@@ -44,7 +46,8 @@ export function begin(): void {
 	followHistory();
 	followMap();
 	if (site.public) {
-		keepHere();
+		keepHere(isPaired);
+		beginPairing();
 	} else {
 		followVault();
 		followPhone();

@@ -22,8 +22,13 @@ export interface Site {
 	source: string;
 	/** What the Tripadvisor key has already given elsewhere of its thousand answers for life. */
 	tripadvisorSpent: number;
-	/** Anyone may use the map, without a password. Such a site is the map alone: it keeps nothing for anyone and relays no position. */
+	/** Anyone may use the map, without a password. Such a site is the map alone: it knows nobody and relays no position. */
 	public: boolean;
+	/**
+	 * How many browsers a public site lets be tied to a phone at a time, by a code on the screen: for each it keeps the
+	 * places they share, which it cannot read. 0 for none, and on a site of one's own, where the password ties them.
+	 */
+	pairings: number;
 	/** Whose maps the site draws; the first is the one it opens with. */
 	maps: MapMaker[];
 	/** The part of each month's free allowance the site may take: the rest is left to the phone, which counts apart. */
