@@ -88,6 +88,75 @@ describe("the way to the services", () => {
 		expect(sent.at(-1)!.headers.get("Accept-Language")).toBeNull();
 	});
 
+	it("asks TomTom for a search as the apps write one, and tells it alone what they tell it", async () => {
+		// TomTom has no key in this suite: it is given one for these.
+		const own = { ...env, TOMTOM_KEY: "tomtom-key-of-this-test" };
+		const tomtom = (init: RequestInit) => worker.fetch(new Request(`${ORIGIN}/api/maps/tomtom/maps/orbis/places/discover`, { method: "POST", ...init, headers: { ...headers, ...init.headers } }) as never, own as never, createExecutionContext());
+		const names = ["TomTom-Api-Version", "Attributes", "Accept-Language"];
+		const said = { "TomTom-Api-Version": "3", Attributes: "results", "Accept-Language": "fr" };
+		await tomtom({ headers: said, body: JSON.stringify({ maxResults: 100_000, query: "x".repeat(300), origin: { type: "point", coordinates: [-0.4, 46.1] }, filters: { types: ["poi"] }, preferences: "near", batch: [{ query: "a" }, { query: "b" }] }) });
+		expect(await sent.at(-1)!.clone().json()).toEqual({ maxResults: 100, query: "x".repeat(200), origin: { type: "point", coordinates: [-0.4, 46.1] }, filters: { types: ["poi"] } });
+		expect(names.map((name) => sent.at(-1)!.headers.get(name))).toEqual(["3", "results", "fr"]);
+		// What the apps never say is not said for them.
+		await tomtom({ headers: { "TomTom-Api-Version": "1; other", Attributes: "everything", "Accept-Language": "fr-FR,fr;q=0.9" }, body: "{}" });
+		expect(await sent.at(-1)!.clone().json()).toEqual({ maxResults: 10 });
+		expect(names.map((name) => sent.at(-1)!.headers.get(name))).toEqual([null, null, null]);
+		// And no other service is told any of it.
+		await ask("/api/maps/here/discover?q=x", { headers: said });
+		expect(names.map((name) => sent.at(-1)!.headers.get(name))).toEqual([null, null, null]);
+	});
+
+	it("asks Esri for one way at a time, by stops as the apps write them", async () => {
+		const way = (stops: unknown) => `/api/maps/esri/solve?f=json&stops=${encodeURIComponent(JSON.stringify(stops))}`;
+		const stop = (x: number, y: number, attributes: object = { Name: "stop" }) => ({ geometry: { x, y }, attributes });
+		const before = await used("EsriRoutes");
+		expect((await ask(way({ features: [stop(2.1, 48.8), stop(2.2, 48.9), stop(2.3, 48.7)] }))).status).toBe(200);
+		expect(JSON.parse(new URL(sent[0]!.url).searchParams.get("stops")!).features).toHaveLength(3);
+		for (const [why, asked] of Object.entries({
+			// Stops told apart by the name of a way make as many ways, each of which is billed.
+			"several ways": { features: [stop(2.1, 48.8, { RouteName: "a" }), stop(2.2, 48.9, { RouteName: "a" }), stop(2.3, 48.7, { RouteName: "b" }), stop(2.4, 48.6, { RouteName: "b" })] },
+			// Esri would go and fetch them.
+			"an address": { url: "https://elsewhere.test/stops.json" },
+			"an address beside": { features: [stop(2.1, 48.8), stop(2.2, 48.9)], url: "https://elsewhere.test/stops.json" },
+			"one stop": { features: [stop(2.1, 48.8)] },
+			"too many": { features: Array.from({ length: 13 }, (_, i) => stop(2 + i / 100, 48.8)) },
+			"no point": { features: [stop(2.1, 48.8), { geometry: { x: "2.2", y: 48.9 } }] },
+			"more than a point": { features: [stop(2.1, 48.8), { geometry: { x: 2.2, y: 48.9, spatialReference: { wkid: 4326 } } }] },
+		})) {
+			const response = await ask(way(asked));
+			expect(response.status, why).toBe(400);
+			expect(await response.json(), why).toEqual({ error: "unknown_parameter" });
+		}
+		// Nor a way without stops, nor stops written another way.
+		expect((await ask("/api/maps/esri/solve?f=json")).status).toBe(400);
+		expect((await ask("/api/maps/esri/solve?f=json&stops=2.1,48.8;2.2,48.9")).status).toBe(400);
+		expect(sent).toHaveLength(1);
+		expect(await used("EsriRoutes")).toBe(before + 1);
+	});
+
+	it("sends on of a body what the apps write in it, and nothing beside", async () => {
+		// HERE is asked about a line, point by point.
+		await ask("/api/maps/here/import?transportMode=car&return=polyline,summary,tolls", { method: "POST", body: JSON.stringify({ trace: [{ lat: 46.1, lng: -0.4, more: 1 }, { lat: "46.2", lng: -0.4 }, { lat: 46.3, lng: -0.5 }], via: [{ lat: 1, lng: 1 }] }) });
+		expect(await sent.at(-1)!.clone().json()).toEqual({ trace: [{ lat: 46.1, lng: -0.4 }, { lat: 46.3, lng: -0.5 }] });
+		await ask("/api/maps/here/import?transportMode=car", { method: "POST", body: JSON.stringify({ trace: Array.from({ length: 3_500 }, (_, i) => ({ lat: 46 + i / 10_000, lng: -0.4 })) }) });
+		expect(((await sent.at(-1)!.clone().json()) as { trace: unknown[] }).trace).toHaveLength(3_000);
+		// Valhalla, whose server volunteers run: a dozen stops at most, by the three ways of going the app has.
+		const asked = {
+			locations: Array.from({ length: 50 }, (_, i) => ({ lat: 46 + i / 100, lon: -0.4, type: "through" })),
+			costing: "truck",
+			costing_options: { truck: { weight: 40 }, auto: { use_tolls: 0, top_speed: 300 } },
+			units: "furlongs",
+			language: "fr-FR",
+			alternates: 9,
+			id: "mine",
+		};
+		await ask("/api/maps/valhalla/route", { method: "POST", body: JSON.stringify(asked) });
+		expect(await sent.at(-1)!.clone().json()).toEqual({ locations: Array.from({ length: 12 }, (_, i) => ({ lat: 46 + i / 100, lon: -0.4 })), costing: "auto", costing_options: { auto: { use_tolls: 0 } }, units: "kilometers", language: "fr-FR" });
+		const ride = { locations: [{ lat: 46.1, lon: -0.4 }, { lat: 46.2, lon: -0.4 }], costing: "bicycle", costing_options: { bicycle: { bicycle_type: "Hybrid", use_roads: 0.05 } }, units: "miles", alternates: 2 };
+		await ask("/api/maps/valhalla/route", { method: "POST", body: JSON.stringify(ride) });
+		expect(await sent.at(-1)!.clone().json()).toEqual(ride);
+	});
+
 	it("keeps its key when a service writes it in its answer", async () => {
 		const style = (key: string) => ({ glyphs: `https://basemapstyles-api.arcgis.com/fonts/{fontstack}/{range}.pbf?token=${key}`, sources: {} });
 		answer = () => Response.json(style("esri-key-of-the-test-suite"));

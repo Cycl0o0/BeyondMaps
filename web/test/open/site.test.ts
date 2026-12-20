@@ -4,7 +4,7 @@ import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import worker from "../../src/index.ts";
 import { passes } from "../../src/rules.ts";
-import { capOf, partOf, type Product } from "../../src/quota.ts";
+import { capOf, dayOf, partOf, type Product } from "../../src/quota.ts";
 
 const ORIGIN = "https://open.test";
 const TOKEN = "pk.mapbox-token-of-the-test-suite";
@@ -34,8 +34,8 @@ const ask = (path: string, init: RequestInit = {}, address = from) =>
 
 const counter = () => exports.Counter.getByName("counter");
 const used = async (product: Product) => (await counter().used())[product] ?? 0;
-/** What the visitors of the day took of a product, all together. */
-const taken = (product: Product) => runInDurableObject(counter(), (_, state) => state.storage.sql.exec<{ n: number }>("SELECT COALESCE(SUM(n), 0) AS n FROM visits WHERE product = ?", product).one().n);
+/** What the visitors of the day were counted of a product, each for themselves. */
+const taken = (product: Product) => runInDurableObject(counter(), (_, state) => state.storage.sql.exec<{ n: number }>("SELECT COALESCE(SUM(n), 0) AS n FROM visits WHERE product = ? AND who <> 'all'", product).one().n);
 const error = async (response: Response) => ((await response.json()) as { error: string }).error;
 
 beforeEach(async () => {
@@ -164,8 +164,10 @@ describe("the map of a public site", () => {
 		// A picture of HERE's map is not its heights.
 		const asked = sent.length;
 		expect((await ask("/api/maps/here/base/13/4088/2864/png?style=explore.day&size=256")).status).toBe(400);
-		expect((await ask("/api/maps/here/base/13/4088/2864/png")).status).toBe(200);
-		expect(sent.length).toBe(asked + 1);
+		// Nor is the picture HERE draws when it is not told which.
+		expect((await ask("/api/maps/here/base/13/4088/2864/png")).status).toBe(400);
+		expect((await ask("/api/maps/here/base/13/4088/2864/png?size=256")).status).toBe(400);
+		expect(sent.length).toBe(asked);
 	});
 
 	it("tells the app on a phone which services answer here, and counts no map for it", async () => {
@@ -269,29 +271,58 @@ function closed(response: Response): boolean {
 }
 
 describe("what holds a visitor to their part", () => {
-	it("is what the site may take in a month, of which one visitor has a twentieth a day", async () => {
+	it("is a tenth of what the site may take in a day, which is a tenth of its month", async () => {
 		expect(capOf("HereSearch")).toBe(1_500);
-		expect(partOf("HereSearch")).toBe(75);
-		expect(partOf("MapboxSearch")).toBe(750);
+		expect([dayOf("HereSearch"), partOf("HereSearch")]).toEqual([150, 15]);
+		expect([dayOf("MapboxSearch"), partOf("MapboxSearch")]).toEqual([1_500, 150]);
 		// Never more than this, however much the site may take; nor less than ten of what it has any of.
 		expect(partOf("EsriTiles")).toBe(1_500);
 		expect(partOf("Grok")).toBe(10);
-		expect(partOf("TripadvisorContent")).toBe(0);
-		for (let i = 0; i < 75; i++) expect((await ask(`/api/maps/here/discover?q=${i}`)).status, String(i)).toBe(200);
+		expect([dayOf("TripadvisorContent"), partOf("TripadvisorContent")]).toEqual([0, 0]);
+		for (let i = 0; i < 15; i++) expect((await ask(`/api/maps/here/discover?q=${i}`)).status, String(i)).toBe(200);
 		const held = await ask("/api/maps/here/discover?q=more");
 		expect(held.status).toBe(429);
 		expect(await error(held)).toBe("too_many_requests");
 		expect(held.headers.get("Retry-After")).toBe("60");
-		expect(sent).toHaveLength(75);
+		expect(sent).toHaveLength(15);
 		// Their part of one service is not their part of another, and it is theirs alone.
 		expect((await ask("/api/maps/here/autosuggest?q=x")).status).toBe(200);
 		expect((await ask("/api/maps/here/discover?q=x", {}, "203.0.113.7")).status).toBe(200);
-		expect(await used("HereSearch")).toBe(76);
-		expect(await taken("HereSearch")).toBe(76);
+		expect(await used("HereSearch")).toBe(16);
+		expect(await taken("HereSearch")).toBe(16);
+	});
+
+	it("is the site's day for all who come: a bad day is not the end of the month", async () => {
+		for (let visitor = 1; visitor <= 10; visitor++) {
+			for (let i = 0; i < 15; i++) expect((await ask(`/api/maps/here/discover?q=${i}`, {}, `203.0.113.${visitor}`)).status, `${visitor}/${i}`).toBe(200);
+		}
+		// A hundred and fifty of the month's fifteen hundred: whoever comes next is told the site has had its day.
+		const over = await ask("/api/maps/here/discover?q=x", {}, "203.0.113.11");
+		expect(over.status).toBe(429);
+		expect(await error(over)).toBe("over_allowance");
+		expect(sent).toHaveLength(150);
+		expect(await used("HereSearch")).toBe(150);
+		// The day after, it answers again.
+		vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 24 * 3_600_000 });
+		try {
+			expect((await ask("/api/maps/here/discover?q=x", {}, "203.0.113.11")).status).toBe(200);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("draws the map for a visitor as often as a person opens it in a day", async () => {
+		expect([dayOf("MapboxMaps"), partOf("MapboxMaps")]).toEqual([1_500, 40]);
+		for (let i = 0; i < 40; i++) expect((await ask("/api/v1/map")).status, String(i)).toBe(200);
+		const held = await ask("/api/v1/map");
+		expect(held.status).toBe(429);
+		expect(await error(held)).toBe("too_many_requests");
+		// The app on a phone draws its own map, and is not counted for it.
+		expect((await ask("/api/v1/services")).status).toBe(200);
 	});
 
 	it("counts a whole network of the newer addresses as one visitor", async () => {
-		for (let i = 0; i < 75; i++) await ask(`/api/maps/here/discover?q=${i}`, {}, `2001:db8:1:2::${(i + 1).toString(16)}`);
+		for (let i = 0; i < 15; i++) await ask(`/api/maps/here/discover?q=${i}`, {}, `2001:db8:1:2::${(i + 1).toString(16)}`);
 		expect((await ask("/api/maps/here/discover?q=x", {}, "2001:db8:1:2:ffff::1")).status).toBe(429);
 		expect((await ask("/api/maps/here/discover?q=x", {}, "2001:db8:1:3::1")).status).toBe(200);
 	});
@@ -372,7 +403,7 @@ describe("what holds a visitor to their part", () => {
 
 	it("keeps nothing that says who they are, and nothing of the day before", async () => {
 		await ask("/api/maps/here/discover?q=x");
-		const rows = await runInDurableObject(counter(), (_, state) => state.storage.sql.exec<{ day: string; who: string }>("SELECT day, who FROM visits").toArray());
+		const rows = await runInDurableObject(counter(), (_, state) => state.storage.sql.exec<{ day: string; who: string }>("SELECT day, who FROM visits WHERE who <> 'all'").toArray());
 		expect(rows).toHaveLength(1);
 		expect(rows[0]!.day).toBe(new Date().toISOString().slice(0, 10));
 		expect(rows[0]!.who).toMatch(/^[A-Za-z0-9_-]{22}$/);
@@ -381,10 +412,12 @@ describe("what holds a visitor to their part", () => {
 		vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 24 * 3_600_000 });
 		try {
 			await ask("/api/maps/here/discover?q=y");
-			const next = await runInDurableObject(counter(), (_, state) => ({ visits: state.storage.sql.exec<{ day: string; who: string }>("SELECT day, who FROM visits").toArray(), days: state.storage.sql.exec("SELECT name FROM kept WHERE name LIKE 'day/%'").toArray() }));
+			const next = await runInDurableObject(counter(), (_, state) => ({ visits: state.storage.sql.exec<{ day: string; who: string }>("SELECT day, who FROM visits WHERE who <> 'all'").toArray(), all: state.storage.sql.exec<{ day: string }>("SELECT DISTINCT day FROM visits").toArray(), days: state.storage.sql.exec("SELECT name FROM kept WHERE name LIKE 'day/%'").toArray() }));
 			expect(next.visits).toHaveLength(1);
 			expect(next.visits[0]!.day).not.toBe(rows[0]!.day);
 			expect(next.visits[0]!.who).not.toBe(rows[0]!.who);
+			// What all of them took together goes with the day as well.
+			expect(next.all).toEqual([{ day: next.visits[0]!.day }]);
 			expect(next.days).toHaveLength(1);
 		} finally {
 			vi.useRealTimers();

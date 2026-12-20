@@ -186,15 +186,19 @@ send with it (`RULES` in [`src/rules.ts`](src/rules.ts)):
 
 - a path that is not on the list is 404 `not_found`; a known one asked the wrong way is 405 with `Allow`. A path is
   taken as it is written: with `..` in it, or a letter or a digit written as `%xx`, it is not on the list;
-- a parameter that is not on the list, one that comes twice where the apps send it once, or a value the apps never
-  send is 400 `unknown_parameter`. Nothing is asked and nothing is counted;
+- a parameter that is not on the list, one that comes twice where the apps send it once, a value the apps never
+  send, or a request without the parameter that says what it asks for is 400 `unknown_parameter`. Nothing is asked
+  and nothing is counted. The stops of a way asked of Esri are read: two to twelve points, each with a name at most,
+  which make one way;
 - a parameter that looks like a key (`key`, `apikey`, `access_token`, `token`) is dropped and the server's own is
   added;
 - where a parameter says how many are wanted (`maxLocations`, `size`), the server writes it again with the number it
-  counted, which is never more than the apps ask for. A body is passed on the same way: what was counted of it, and
-  nothing beside;
-- of the headers, only `TomTom-Api-Version`, `attributes` and, for TomTom, an `Accept-Language` of `fr` or `en` go
-  along.
+  counted, which is never more than the apps ask for. A body is written again the same way, with what the apps put
+  in it and nothing beside: the points whose height is asked of Esri, the line HERE is asked about (3,000 points at
+  most), a search of TomTom (100 places at most), a way of Valhalla (twelve stops at most, by car, on foot or by
+  bike), a conversation with Topo;
+- of the headers, only TomTom is passed any, with what the apps say in them: `TomTom-Api-Version` (`2` or `3`),
+  `Attributes` (`results` or `incidents`) and an `Accept-Language` of `fr` or `en`.
 
 The answer is the service's own, with its type, 16 MB at most; a key that a service writes back is cut out of it. Where
 an answer names photos, their addresses are replaced by paths of this site, `/api/photo/<seal>/<address>`, which only
@@ -248,11 +252,15 @@ Anyone may ask, in a browser or from the app on a phone, but not from the page o
 an `Origin` other than the site's, whatever its method, or a `Sec-Fetch-Site` other than `same-origin` or `none`, is
 403 `wrong_origin`. The app on a phone sends neither.
 
+The site takes in a day, of each product, a tenth of what it may take in a month, so that one bad day is not the end
+of the month; of a service that stops a key for the day (Yelp, 500 a day), its share of that day if that is less. Past
+it, 429 `over_allowance` until the next day (UTC).
+
 Visitors are told apart by the address they ask from, an IPv6 network counting as one. Each may ask 300 times a minute,
-and for 1,500 tiles and photos; and may take in a day, of each product, a twentieth of what the site may take in a
-month, never more than 1,500 nor less than 10. Past either, 429 `too_many_requests`. Of a service that stops a key for
-the day (Yelp, 500 a day), the site takes its share of that day and a visitor a tenth of it. A visitor is counted one
-for each time they asked, even for what could not be sent, so that asking for what never comes has an end too.
+and for 1,500 tiles and photos; and may take in a day, of each product, a tenth of the site's day, never more than
+1,500 nor less than 10, and the map itself (`GET /api/v1/map`) 40 times. Past either, 429 `too_many_requests`. A
+visitor is counted one for each time they asked, even for what could not be sent, so that asking for what never comes
+has an end too.
 
 The count of a visitor is kept under a number made from their address and a secret of the day. Both are deleted the day
 after, whether or not anyone comes.

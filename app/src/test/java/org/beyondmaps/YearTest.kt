@@ -35,7 +35,7 @@ class YearTest {
 
     @Test
     fun aYearAddsUp() {
-        val book = YearBook(2026, home)
+        val book = YearBook(2026, home, paris)
         val monday = LocalDate.of(2026, 3, 2)
         val c = LineSign("T1", 0xFF5B3FA0.toInt())
         for (i in 0L until 5) {

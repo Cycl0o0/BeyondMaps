@@ -26,35 +26,49 @@ function end(product: Product): number | null {
 	return p.once && p.free !== null && cap !== null ? Math.min(cap, Math.floor((p.free * 95) / 100)) : cap;
 }
 
-/** A visitor of a public site may take in a day this part of what the site may take in a month. */
-const PART = 20;
-/** And this part of what it may take in a day, of a service that counts by the day. */
+/** A public site takes in a day no more than this part of what it may take in a month: a bad day is not the end of the month. */
+const DAYS = 10;
+/** A visitor may take this part of the site's day. */
 const DAY_PART = 10;
 /** And of nothing more than this, however much the site may take. */
 const MOST_A_DAY = 1_500;
 /** Nor less than this, of what the site has any of. */
 const LEAST_A_DAY = 10;
+/** The map is drawn once for each time the page is opened: a visitor opens it this often in a day, and without it the site shows nothing. */
+const OWN: Partial<Record<Product, number>> = { MapboxMaps: 40 };
 
-/** What one visitor may take of a product in a day; null when nothing holds the site itself back. */
-export function partOf(product: Product): number | null {
+/** What all the visitors of a public site may take of a product in a day; null when nothing holds the site back. */
+export function dayOf(product: Product): number | null {
 	const stop = end(product);
+	const day = dayFor(site, product);
 	if (stop === null) {
-		return null;
+		return day;
 	}
 	const left = stop - before(product);
 	if (left <= 0) {
 		return 0;
 	}
-	const part = Math.min(MOST_A_DAY, Math.max(LEAST_A_DAY, Math.ceil(left / PART)));
-	const day = dayFor(site, product);
-	return day === null ? part : Math.min(part, Math.max(LEAST_A_DAY, Math.ceil(day / DAY_PART)));
+	// A service that stops a key for the day stops it for everyone who shares it: the site keeps to its share of that day too.
+	return Math.min(Math.max(LEAST_A_DAY, Math.ceil(left / DAYS)), day ?? Infinity);
 }
+
+/** What one visitor may take of a product in a day; null when nothing holds the site itself back. */
+export function partOf(product: Product): number | null {
+	const day = dayOf(product);
+	if (day === null || day <= 0) {
+		return day;
+	}
+	return Math.min(MOST_A_DAY, OWN[product] ?? Infinity, Math.max(LEAST_A_DAY, Math.ceil(day / DAY_PART)));
+}
+
+/** The line of what all the visitors took of a product in a day, among theirs: no visitor's number is written so. */
+const ALL = "all";
 
 function period(product: Product, now: Date): string {
 	return entry(product).once ? "once" : now.toISOString().slice(0, 7);
 }
 
-const dayOf = (now: Date): string => now.toISOString().slice(0, 10);
+const dateOf = (now: Date): string => now.toISOString().slice(0, 10);
 
 /** What a visitor is told when they may not have what they ask for. */
 export type Verdict = "ok" | /** The site has taken its share. */ "over_allowance" | /** This visitor has taken theirs for the day. */ "too_many_requests";
@@ -86,12 +100,11 @@ export class Counter extends DurableObject<Env> {
 	 */
 	async spendFor(address: string, product: Product, n: number): Promise<Verdict> {
 		const now = new Date();
-		const day = dayOf(now);
+		const day = dateOf(now);
 		const who = await this.#visitor(address, day);
 		const when = period(product, now);
-		const most = dayFor(site, product);
-		// A service that stops a key for the day stops it for everyone who shares it: the site keeps to its share of that day too.
-		if (!this.#fits(product, when, n) || (most !== null && this.#today(day, product) + n > most)) {
+		const most = dayOf(product);
+		if (!this.#fits(product, when, n) || (most !== null && this.#visit(day, ALL, product) + n > most)) {
 			return "over_allowance";
 		}
 		const part = partOf(product);
@@ -99,7 +112,8 @@ export class Counter extends DurableObject<Env> {
 			return "too_many_requests";
 		}
 		this.#add(product, when, n);
-		this.ctx.storage.sql.exec("INSERT INTO visits (day, who, product, n) VALUES (?, ?, ?, ?) ON CONFLICT (day, who, product) DO UPDATE SET n = n + excluded.n", day, who, product, n);
+		this.#visited(day, who, product, n);
+		this.#visited(day, ALL, product, n);
 		return "ok";
 	}
 
@@ -114,10 +128,12 @@ export class Counter extends DurableObject<Env> {
 		const now = new Date();
 		const when = period(product, now);
 		this.#add(product, when, -Math.min(n, this.#count(product, when)));
-		if (address !== null && m > 0) {
-			const day = dayOf(now);
-			const who = await this.#visitor(address, day);
-			this.ctx.storage.sql.exec("UPDATE visits SET n = MAX(0, n - ?) WHERE day = ? AND who = ? AND product = ?", Math.min(n, m), day, who, product);
+		if (address !== null) {
+			const day = dateOf(now);
+			this.#visited(day, ALL, product, -n);
+			if (m > 0) {
+				this.#visited(day, await this.#visitor(address, day), product, -Math.min(n, m));
+			}
 		}
 	}
 
@@ -129,14 +145,15 @@ export class Counter extends DurableObject<Env> {
 		const now = new Date();
 		this.#add(product, period(product, now), n);
 		if (address !== null) {
-			const day = dayOf(now);
-			this.ctx.storage.sql.exec("INSERT INTO visits (day, who, product, n) VALUES (?, ?, ?, ?) ON CONFLICT (day, who, product) DO UPDATE SET n = n + excluded.n", day, await this.#visitor(address, day), product, n);
+			const day = dateOf(now);
+			this.#visited(day, await this.#visitor(address, day), product, n);
+			this.#visited(day, ALL, product, n);
 		}
 	}
 
 	/** The day after, what was counted of each visitor goes with the secret their numbers were made from, whether or not anyone comes. */
 	override alarm(): void {
-		this.#forget(dayOf(new Date()));
+		this.#forget(dateOf(new Date()));
 	}
 
 	/** What was taken of each product: by the web and, of what is given once, before it. */
@@ -177,9 +194,9 @@ export class Counter extends DurableObject<Env> {
 		return this.ctx.storage.sql.exec<{ n: number }>("SELECT n FROM visits WHERE day = ? AND who = ? AND product = ?", day, who, product).toArray()[0]?.n ?? 0;
 	}
 
-	/** What all the visitors took of a product in a day. */
-	#today(day: string, product: Product): number {
-		return this.ctx.storage.sql.exec<{ n: number | null }>("SELECT SUM(n) AS n FROM visits WHERE day = ? AND product = ?", day, product).toArray()[0]?.n ?? 0;
+	/** Adds [n] to what [who] took of a product in a day, or takes it back: never below nothing. */
+	#visited(day: string, who: string, product: Product, n: number): void {
+		this.ctx.storage.sql.exec("INSERT INTO visits (day, who, product, n) VALUES (?, ?, ?, MAX(0, ?)) ON CONFLICT (day, who, product) DO UPDATE SET n = MAX(0, n + ?)", day, who, product, n, n);
 	}
 
 	/** Forgets every day but [day]: what each visitor took, and the secrets of those days. */

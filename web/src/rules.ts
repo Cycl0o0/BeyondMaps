@@ -19,6 +19,8 @@ export interface Rule {
 	query?: string;
 	/** What a parameter may say, where the apps only ever say this. */
 	only?: Record<string, RegExp | ((value: string) => boolean)>;
+	/** The parameters it cannot go without: what it asks for is another thing when they are left out. */
+	needs?: string;
 	/** The parameter that says how many are asked for, each of which counts: what is counted is what is sent on. */
 	many?: { name: string; most: number };
 	/** What it counts for: fixed, or told by what is asked. */
@@ -80,6 +82,81 @@ function topoOpen(body: unknown): unknown {
 	return { input, tools, parallel_tool_calls: given.parallel_tool_calls === true, model: GROK_MODEL, store: false, stream: true, max_output_tokens: GROK_WORDS_OPEN };
 }
 
+const number = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+/**
+ * The stops of a way as the apps write them for Esri: points, each with a name, which make one way. Told apart by
+ * another name they would make several, each of which is billed, and given as an address Esri would go and fetch them.
+ */
+function isStops(value: string): boolean {
+	let given: unknown;
+	try {
+		given = JSON.parse(value);
+	} catch {
+		return false;
+	}
+	const stops = list(given, "features");
+	return (
+		Object.keys(record(given)).join() === "features" &&
+		stops.length >= 2 &&
+		stops.length <= 12 &&
+		stops.every((stop) => {
+			const s = record(stop);
+			const at = record(s.geometry);
+			const named = record(s.attributes);
+			return (
+				Object.keys(s).every((key) => key === "geometry" || key === "attributes") &&
+				Object.keys(at).sort().join() === "x,y" &&
+				number(at.x) &&
+				number(at.y) &&
+				Object.keys(named).every((key) => key === "Name") &&
+				(named.Name === undefined || (text(named.Name) && named.Name.length <= 80))
+			);
+		})
+	);
+}
+
+/** A search as the apps ask TomTom for one: so many places, for these words, around here. */
+function tomtomSearch(body: unknown): unknown {
+	const given = record(body);
+	const kept = (name: string) => (Object.keys(record(given[name])).length > 0 ? { [name]: given[name] } : {});
+	return { maxResults: Math.min(Math.max(1, Math.trunc(Number(given.maxResults)) || 10), 100), ...(text(given.query) ? { query: given.query.slice(0, 200) } : {}), ...kept("origin"), ...kept("preferences"), ...kept("filters") };
+}
+
+/** The line HERE is asked about, point by point, as long as the apps make it. */
+function trace(body: unknown): unknown {
+	const line = list(body, "trace").flatMap((point) => {
+		const { lat, lng } = record(point);
+		return number(lat) && number(lng) ? [{ lat, lng }] : [];
+	});
+	return { trace: line.slice(0, 3_000) };
+}
+
+/** What the app may ask Valhalla to weigh, by how one goes. */
+const VALHALLA: Record<string, readonly string[]> = { auto: ["use_tolls", "use_highways", "use_ferry"], pedestrian: [], bicycle: ["bicycle_type", "use_roads", "use_living_streets", "use_hills", "avoid_bad_surfaces"] };
+
+/** A way as the app asks Valhalla for one, whose server volunteers run: these stops, by car, on foot or by bike, and no more of its work than that. */
+function valhallaWay(body: unknown): unknown {
+	const given = record(body);
+	const costing = text(given.costing) && Object.hasOwn(VALHALLA, given.costing) ? given.costing : "auto";
+	const asked = record(record(given.costing_options)[costing]);
+	const options = Object.fromEntries(VALHALLA[costing]!.filter((name) => number(asked[name]) || text(asked[name])).map((name) => [name, asked[name]]));
+	const locations = list(given, "locations")
+		.flatMap((point) => {
+			const { lat, lon } = record(point);
+			return number(lat) && number(lon) ? [{ lat, lon }] : [];
+		})
+		.slice(0, 12);
+	return {
+		locations,
+		costing,
+		...(Object.keys(options).length > 0 ? { costing_options: { [costing]: options } } : {}),
+		units: given.units === "miles" ? "miles" : "kilometers",
+		...(text(given.language) && /^[A-Za-z-]{2,12}$/.test(given.language) ? { language: given.language } : {}),
+		...(given.alternates === 2 && locations.length === 2 ? { alternates: 2 } : {}),
+	};
+}
+
 /** The points whose height is asked for: the body is these, and what they count for is their number. */
 const points = (body: unknown): unknown[] => list(body, "coordinates").filter((p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === "number" && Number.isFinite(v)));
 
@@ -137,18 +214,18 @@ const RULES: Record<Service, Rule[]> = {
 			product: (q) => (q.get("transportMode") === "pedestrian" || q.get("transportMode") === "bicycle" ? "HereRoutesNoTraffic" : "HereRoutes"),
 		},
 		{ method: "GET", path: /^transit$/, to: () => "https://transit.router.hereapi.com/v8/routes", query: "origin destination return lang alternatives departureTime arrivalTime", product: "HereTransit" },
-		{ method: "POST", path: /^import$/, to: () => "https://router.hereapi.com/v8/import", query: "transportMode return tolls[summaries] spans currency", only: { transportMode: /^car$/ }, product: "HereImport" },
+		{ method: "POST", path: /^import$/, to: () => "https://router.hereapi.com/v8/import", query: "transportMode return tolls[summaries] spans currency", only: { transportMode: /^car$/ }, product: "HereImport", shape: trace },
 		// The tiles of its map are read for what they hold: the places and what is around a point, the lines of public
 		// transport, the heights. They are passed on wherever its key is; its map itself is drawn only where the site says.
 		{ method: "GET", path: new RegExp(`^omv/(${Z})$`), to: (m) => `https://vector.hereapi.com/v2/vectortiles/base/mc/${m[1]}/omv`, query: "content", only: { content: /^transit$/ }, product: "HereTiles", keep: TILES, tile: true },
-		{ method: "GET", path: new RegExp(`^base/(${Z})/png$`), to: (m) => `https://maps.hereapi.com/v3/base/mc/${m[1]}/png`, query: "style size", only: { style: /^dem$/, size: /^256$/ }, product: "HereTiles", keep: TILES, tile: true },
+		{ method: "GET", path: new RegExp(`^base/(${Z})/png$`), to: (m) => `https://maps.hereapi.com/v3/base/mc/${m[1]}/png`, query: "style size", only: { style: /^dem$/, size: /^256$/ }, needs: "style", product: "HereTiles", keep: TILES, tile: true },
 		{
 			method: "GET", path: new RegExp(`^base/(${Z})/jpeg$`), to: (m) => `https://maps.hereapi.com/v3/base/mc/${m[1]}/jpeg`, query: "style size scale lang",
 			only: { style: /^explore\.satellite\.day$/, size: /^512$/, scale: /^2$/ }, product: "HereTiles", keep: TILES, map: "Here", tile: true,
 		},
 	],
 	tomtom: [
-		{ method: "POST", path: /^maps\/orbis\/places\/discover$/, to: TOMTOM, product: "TomTomSearch" },
+		{ method: "POST", path: /^maps\/orbis\/places\/discover$/, to: TOMTOM, product: "TomTomSearch", shape: tomtomSearch },
 		{ method: "GET", path: /^maps\/orbis\/places\/reverseGeocode$/, to: TOMTOM, query: "position", product: "TomTomGeocoding" },
 		// Its routing of before Orbis, which also goes on foot and by bike.
 		{
@@ -174,7 +251,7 @@ const RULES: Record<Service, Rule[]> = {
 		// One way from a stop to the next, in the order they are given.
 		{
 			method: "GET", path: /^solve$/, to: () => "https://route-api.arcgis.com/arcgis/rest/services/World/Route/NAServer/Route_World/solve", product: "EsriRoutes",
-			query: "f stops returnDirections returnRoutes returnStops outputLines outSR directionsLanguage directionsLengthUnits directionsOutputType startTime travelMode", only: { f: /^json$/ },
+			query: "f stops returnDirections returnRoutes returnStops outputLines outSR directionsLanguage directionsLengthUnits directionsOutputType startTime travelMode", only: { f: /^json$/, stops: isStops }, needs: "stops",
 		},
 		{ method: "GET", path: /^at-point$/, to: ESRI_HEIGHT, query: "lon lat", product: "EsriElevation" },
 		{ method: "POST", path: /^at-many-points$/, to: ESRI_HEIGHT, product: "EsriElevation", shape: (body) => ({ f: "json", coordinates: points(body) }), cost: (body) => points(body).length },
@@ -203,7 +280,7 @@ const RULES: Record<Service, Rule[]> = {
 		{ method: "GET", path: /^v1\/one-to-all$/, to: TRANSITOUS, query: "one maxTravelTime time language", product: "Transitous" },
 		{ method: "GET", path: /^v1\/rentals$/, to: TRANSITOUS, query: "min max point radius withZones language", product: "Transitous" },
 	],
-	valhalla: [{ method: "POST", path: /^route$/, to: () => "https://valhalla1.openstreetmap.de/route", product: "Valhalla" }],
+	valhalla: [{ method: "POST", path: /^route$/, to: () => "https://valhalla1.openstreetmap.de/route", product: "Valhalla", shape: valhallaWay }],
 	// OpenStreetMap's plans inside buildings, from Overpass's public servers: the main one, then others when it is full.
 	overpass: [{ method: "GET", path: /^(main|mailru|kumi|coffee)$/, to: (m) => OVERPASS[m[1]!]!, query: "data", only: { data: isIndoorQuery }, product: "Overpass", keep: 24 * 60 * 60 }],
 	grok: [
@@ -265,8 +342,10 @@ export function takes(rule: Rule, query: URLSearchParams): boolean {
 			return false;
 		}
 	}
-	return true;
+	return needed(rule).every((name) => seen.has(name));
 }
+
+const needed = (rule: Rule): string[] => (rule.needs ?? "").split(" ").filter((name) => name !== "");
 
 /**
  * What is written in code where it need not be, or would mean something else further on: a letter, a digit, a dot, a
@@ -295,5 +374,5 @@ export function passes(service: string, method: string, path: string, names: rea
 			const again = namesOf(rule).get(name);
 			return again === true || (again === false && names.indexOf(name) === n);
 		});
-	return rulesFor(service, path).some((rule) => rule.method === method && fits(rule));
+	return rulesFor(service, path).some((rule) => rule.method === method && fits(rule) && needed(rule).every((name) => names.includes(name)));
 }

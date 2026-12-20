@@ -111,18 +111,20 @@ of the app show everyone what was taken of each service, against what the site m
 
 **Each visitor has a part of it.** Nobody signs in, so visitors are told apart by the address they come from (an IPv6
 network counts as one). An address may ask 300 questions a minute, and 1,500 tiles and photos; Cloudflare counts that
-close to the visitor, before the site does any work (`ASKS` and `BULK` in `cloudflare.config.ts`). And of each product
-it may take in a day a twentieth of what the site may take in a month, never more than 1,500 nor less than 10. Yelp
-answers a key 500 times a day and then stops for everyone who shares it, so of Yelp the site takes its `share` of a
-day, and a visitor a tenth of that. People behind one address share one part. The site does not keep the addresses: it
-counts under a number made from the address and a secret of the day, and deletes both the next day, whether or not
-anyone comes.
+close to the visitor, before the site does any work (`ASKS` and `BULK` in `cloudflare.config.ts`). The site itself
+takes in a day no more than a tenth of what it may take in a month of each product, so that a bad day, or someone who
+comes from many addresses, closes a service until the next day and not until the next month. Of that day a visitor
+may take a tenth, never more than 1,500 nor less than 10, and open the map 40 times. Yelp answers a key 500 times a
+day and then stops for everyone who shares it, so of Yelp the site's day is its `share` of that. People behind one
+address share one part. The site does not keep the addresses: it counts under a number made from the address and a
+secret of the day, and deletes both the next day, whether or not anyone comes.
 
 **Only what the app asks.** The site is not a way to your keys for anything else. It passes on the requests the apps
 make, by a list that names each path and each parameter ([`src/rules.ts`](src/rules.ts)); a parameter that is not on
 it is refused, since that is where a service is asked for more, or for something billed otherwise. What a parameter
-says is wanted in number is what gets counted. A page of another site cannot ask at all. To the services the site
-gives its own name and nothing of the visitor; [CONTRACT.md](CONTRACT.md#the-services) says what Cloudflare adds.
+says is wanted in number is what gets counted, and what a request carries in its body is written again with what the
+apps put there and nothing else. A page of another site cannot ask at all. To the services the site gives its own
+name and nothing of the visitor; [CONTRACT.md](CONTRACT.md#the-services) says what Cloudflare adds.
 
 **The keys.** Give a public site keys of its own where you can, so that one can be changed without touching the
 other. `npm run keys` takes them from other folders than the project's, and only those you name:
@@ -133,7 +135,10 @@ npm run keys -- --from ~/keys/public --only mapbox,here,tomtom,arcgis
 
 Make its Mapbox token a public one (`pk.`) restricted to the address of the site, in your Mapbox account: the token
 is the one key browsers are given, and that restriction keeps another site from drawing maps with it. The pages name
-the site to Mapbox for that purpose, and tell no other site anything.
+the site to Mapbox for that purpose, and tell no other site anything. It does not stop a program, which can say it
+comes from wherever it likes: whoever reads the token off the site can ask Mapbox with it directly, past the site's
+counts. That is true of every map drawn in a browser. Give the site a token of its own, which you can replace, and
+set an alert on what Mapbox bills.
 
 What a key may be used for in front of the public is written in each service's terms, which are yours to read: a
 free plan, or a trial, does not always cover a site open to all.

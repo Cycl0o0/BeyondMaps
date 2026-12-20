@@ -129,8 +129,12 @@ function guarded(body: ReadableStream<Uint8Array> | null, key: string, service: 
 	);
 }
 
-/** Headers of the browser that mean something to a service, and are the app's own words rather than the person's. */
-const PASSED = ["tomtom-api-version", "attributes", "accept-language"];
+/**
+ * Headers that mean something to TomTom, with what the apps say in them. The language is the app's own, which it asks
+ * TomTom for by this header: what the browser adds by itself says more of the person, and TomTom refuses what it does
+ * not know.
+ */
+const PASSED: Record<string, RegExp> = { "tomtom-api-version": /^[23]$/, attributes: /^(?:results|incidents)$/, "accept-language": /^(?:fr|en)$/ };
 
 /** [visitor]: on a public site, where the request comes from; null for the owner of a site of their own. */
 export async function maps(request: Request, url: URL, env: Env, ctx: ExecutionContext, visitor: string | null = null): Promise<Response> {
@@ -204,11 +208,9 @@ export async function maps(request: Request, url: URL, env: Env, ctx: ExecutionC
 		// A token held to one site is checked against where a request says it comes from: here it comes from this site.
 		headers.Referer = `${url.origin}/`;
 	}
-	for (const name of PASSED) {
+	for (const [name, said] of service === "tomtom" ? Object.entries(PASSED) : []) {
 		const value = request.headers.get(name);
-		// The language is the app's own, which it asks TomTom for by this header: what the browser adds by itself says more
-		// of the person, and TomTom refuses what it does not know.
-		if (value && (name !== "accept-language" || (service === "tomtom" && /^(?:fr|en)$/.test(value)))) {
+		if (value && said.test(value)) {
 			headers[name] = value;
 		}
 	}
