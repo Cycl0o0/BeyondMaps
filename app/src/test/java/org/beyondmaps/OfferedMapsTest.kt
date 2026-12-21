@@ -58,18 +58,49 @@ class OfferedMapsTest {
 
     @Test
     fun aMapWithoutAKeyGivesWayToTheFirstThatHasOne() {
-        val styles = styles(Keys(mapbox = "", here = "", tomtom = "k-tomtom", esri = "k-esri"))
-        assertEquals(Lack.Key, styles.lack(BaseMap.Mapbox))
-        assertEquals(BaseMap.TomTom, styles.shown(BaseMap.Mapbox))
+        val styles = styles(Keys(mapbox = "pk.x", here = "", tomtom = "k-tomtom", esri = "k-esri"), listOf(BaseMap.Here, BaseMap.TomTom, BaseMap.Esri, BaseMap.Mapbox))
+        assertEquals(Lack.Key, styles.lack(BaseMap.Here))
+        assertEquals(BaseMap.TomTom, styles.shown(BaseMap.Here))
         assertEquals(BaseMap.Esri, styles.shown(BaseMap.Esri))
         // In the order the build names them.
-        assertEquals(BaseMap.Esri, styles(Keys("", "", "k-tomtom", "k-esri"), listOf(BaseMap.Esri, BaseMap.Mapbox, BaseMap.TomTom)).shown(BaseMap.Mapbox))
+        assertEquals(BaseMap.Esri, styles(Keys("pk.x", "", "k-tomtom", "k-esri"), listOf(BaseMap.Esri, BaseMap.Mapbox, BaseMap.TomTom)).shown(BaseMap.Here))
+    }
+
+    /** Mapbox's SDK draws them all, and makes no map without Mapbox's token: the app asks it for none. */
+    @Test
+    fun withoutMapboxsTokenNoMapIsDrawnWhateverTheOtherKeys() {
+        val styles = styles(Keys(mapbox = "", here = "k-here", tomtom = "k-tomtom", esri = "k-esri"))
+        assertFalse(styles.starts)
+        assertEquals(Lack.Key, styles.lack(BaseMap.Mapbox))
+        for (base in listOf(BaseMap.Here, BaseMap.TomTom, BaseMap.Esri)) {
+            assertEquals(Lack.Token, styles.lack(base))
+            assertFalse(styles.available(base))
+        }
+        assertTrue(styles.none)
+        assertEquals(BaseMap.Mapbox, styles.shown(BaseMap.TomTom))
+        // In a build that does not offer Mapbox's own map either: the token is for the software, not for that map.
+        assertTrue(styles(Keys("", "k-here", "", ""), listOf(BaseMap.Here)).none)
+        assertFalse(styles(Keys("pk.x", "k-here", "", ""), listOf(BaseMap.Here)).none)
+        // With it, each has what it takes again.
+        assertTrue(styles(every).starts)
+        for (base in BaseMap.entries) assertNull(styles(every).lack(base))
+    }
+
+    /** What the SDK says when Mapbox turns a token down, as the phone logged it, and what it says of other troubles. */
+    @Test
+    fun aStyleMapboxRefusesIsToldFromOneThatDidNotCome() {
+        assertTrue(org.beyondmaps.map.MapController.refusal("""Failed to load style 'mapbox://styles/mapbox/standard': HTTP status code 403. {"message":"Forbidden"}"""))
+        assertTrue(org.beyondmaps.map.MapController.refusal("Failed to load style 'mapbox://styles/mapbox/standard': HTTP status code 401. {\"message\":\"Not Authorized - Invalid Token\"}"))
+        assertFalse(org.beyondmaps.map.MapController.refusal("Failed to load style 'mapbox://styles/mapbox/standard': HTTP status code 404."))
+        assertFalse(org.beyondmaps.map.MapController.refusal("Failed to load style 'mapbox://styles/mapbox/standard': HTTP status code 4031."))
+        assertFalse(org.beyondmaps.map.MapController.refusal("Failed to load style: Unable to resolve host"))
     }
 
     @Test
     fun withNoKeyForAnyMapTheAppKnowsItHasNoneToDraw() {
         val styles = styles(Keys("", "", "", ""))
         assertTrue(styles.none)
+        assertFalse(styles.starts)
         assertEquals(BaseMap.Mapbox, styles.shown(BaseMap.Here))
         // A key for a map the build does not offer draws nothing either.
         assertTrue(styles(Keys("", "k-here", "", ""), listOf(BaseMap.Mapbox)).none)

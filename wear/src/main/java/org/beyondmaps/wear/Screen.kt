@@ -104,6 +104,7 @@ fun WatchScreen(phone: Phone, ambient: MainActivity.Dimmed?, onMap: (WatchMap) -
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val route by phone.route.collectAsStateWithLifecycle()
     val shown by phone.guidance.collectAsStateWithLifecycle()
+    val mapped by phone.mapped.collectAsStateWithLifecycle()
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
             delay(30_000)
@@ -178,7 +179,8 @@ fun WatchScreen(phone: Phone, ambient: MainActivity.Dimmed?, onMap: (WatchMap) -
                 .focusRequester(focus)
                 .focusable(),
         ) {
-            AndroidView(
+            // Without a token Mapbox's SDK makes no map, and stops the app that asks for one.
+            if (mapped) AndroidView(
                 factory = { ctx -> MapView(ctx, MapInitOptions(ctx, styleUri = null)).also { v -> WatchMap(v).also { m -> map = m; onMap(m) } } },
                 // Dimmed, the map stops drawing: its surface goes with it.
                 update = { it.visibility = if (lit) View.VISIBLE else View.INVISIBLE },
@@ -191,7 +193,9 @@ fun WatchScreen(phone: Phone, ambient: MainActivity.Dimmed?, onMap: (WatchMap) -
                 Trip(current, onTop = { top = it }, onBottom = { bottom = it }, onEnd = onEnd)
             } else {
                 Clock(Look.Ground)
-                if (!allowed) {
+                if (!mapped) {
+                    NoMap(Modifier.align(Alignment.Center))
+                } else if (!allowed) {
                     Allow(
                         onAllow = { if (refused >= 2) settingsOf(context) else ask.launch(asked) },
                         modifier = Modifier.align(Alignment.Center),
@@ -416,6 +420,12 @@ internal fun Locate(onClick: () -> Unit, modifier: Modifier) {
 }
 
 /** Without the location the map has no one on it: a word, and the button that asks. */
+/** Why the screen is empty, on a watch whose build was given no token and that the phone has not sent one yet. */
+@Composable
+internal fun NoMap(modifier: Modifier) {
+    Text(stringResource(R.string.no_token), modifier.padding(horizontal = 30.dp), style = Look.small.copy(color = Look.White), textAlign = TextAlign.Center)
+}
+
 @Composable
 internal fun Allow(onAllow: () -> Unit, modifier: Modifier) {
     Column(

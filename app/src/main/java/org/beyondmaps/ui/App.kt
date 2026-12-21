@@ -190,8 +190,11 @@ fun App(model: AppModel, small: Boolean) {
         val g = guidance
         if (g != null) GuidanceLayer(model, g, settings.voice, settings.units, wide, top, bottom, small) { b, c -> banner = b; tripCard = c }
         else {
-            Controls(model, permission, top, allow)
-            SearchHere(model, wide, top)
+            // What moves the map and what looks around it have nothing to act on without one.
+            if (model.graph.styles.starts) {
+                Controls(model, permission, top, allow)
+                SearchHere(model, wide, top)
+            }
             Credits(model, model.graph.styles.shown(settings.base), settings.view, wide, with(density) { cardHeight.toDp() }, bottom)
             FloatingCard(card, wide, maxHeight, top, bottom, stringResource(R.string.card_handle)) { head ->
                 val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
@@ -265,6 +268,8 @@ private fun Panels(
 
 @Composable
 private fun MapSurface(model: AppModel) {
+    // Mapbox's SDK refuses to make a map without a token: the ground stays bare, and the card says why.
+    if (!model.graph.styles.starts) return Box(Modifier.fillMaxSize().background(Color(tints.shades.map.land)))
     AndroidView(
         factory = { context -> MapView(context, MapInitOptions(context, cameraOptions = model.start(), styleUri = null)).also { model.map.attach(it, model.start()) } },
         modifier = Modifier.fillMaxSize(),

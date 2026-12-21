@@ -21,7 +21,7 @@ import org.junit.Test
 import java.io.FileNotFoundException
 
 class BaseStylesTest {
-    private val keys = Keys(mapbox = "", here = "k-here", tomtom = "", esri = "")
+    private val keys = Keys(mapbox = "pk.x", here = "k-here", tomtom = "", esri = "")
     private val tiles = "https://vector.hereapi.com/v2/vectortiles/base/mc/{z}/{x}/{y}/omv"
 
     /** A style in the shape of HERE's, cut down to what the app changes in it. */
@@ -66,7 +66,7 @@ class BaseStylesTest {
         val with = styles { style(tiles) }
         assertNull(with.lack(BaseMap.Here))
         assertTrue(with.available(BaseMap.Here))
-        assertEquals(Lack.Key, with.lack(BaseMap.Mapbox))
+        assertNull(with.lack(BaseMap.Mapbox))
         assertEquals(Lack.Key, with.lack(BaseMap.TomTom))
     }
 }

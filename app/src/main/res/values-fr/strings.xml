@@ -108,6 +108,7 @@
     <string name="avoiding">%1$d à éviter</string>
     <string name="base_map">Carte de</string>
     <string name="base_no_style">Son style n’est pas dans cette version</string>
+    <string name="base_no_token">Il lui faut aussi le jeton Mapbox</string>
     <string name="battery">Batterie</string>
     <string name="bike_quiet">Tranquille : pistes cyclables et petites rues</string>
     <string name="board_at">Monte à %1$s</string>
@@ -383,6 +384,7 @@
     <string name="map">Carte</string>
     <string name="map_failed">La carte %1$s n’est pas disponible : %2$s</string>
     <string name="map_no_key">Cette app n’a pas de clé de carte : elle n’en dessine aucune.</string>
+    <string name="map_no_token">C’est le logiciel de Mapbox qui dessine la carte, quel que soit le fond choisi, et il lui faut un jeton Mapbox pour démarrer.</string>
     <string name="matched">Trouvée par</string>
     <string name="matched_area">localité</string>
     <string name="matched_number">numéro de rue</string>

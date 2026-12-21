@@ -11,6 +11,7 @@
     <string name="refresh">Actualiser</string>
     <string name="allow_location">Autorise la position pour te voir sur la carte.</string>
     <string name="allow">Autoriser</string>
+    <string name="no_token">Ouvre l’app sur ton téléphone : la carte a besoin de son jeton Mapbox.</string>
     <string name="locate">Ma position</string>
     <string name="end_trip">Terminer</string>
     <string name="end_trip_sure">Terminer ?</string>

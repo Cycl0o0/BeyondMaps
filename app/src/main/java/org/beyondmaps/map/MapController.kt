@@ -141,6 +141,9 @@ class MapController(
     private var drawn: Scene? = null
     private var loading: Job? = null
 
+    /** The scene whose style Mapbox refused, once it was said. */
+    private var refused: Scene? = null
+
     // What is shown, kept to be drawn again after a change of style.
     private var pins: List<Pin> = emptyList()
     private var routes: List<Route> = emptyList()
@@ -290,6 +293,14 @@ class MapController(
             if (kotlin.math.abs(it.cameraState.pitch - pitch) > 0.3) pitch = it.cameraState.pitch
         }
         map.subscribeMapIdle { settled() }
+        // A token Mapbox will not take leaves its map empty without a word: said once for what is shown.
+        map.subscribeMapLoadingError { e ->
+            val shown = scene
+            if (e.type == com.mapbox.maps.MapLoadingErrorType.STYLE && shown != null && shown.base == BaseMap.Mapbox && refused != shown && refusal(e.message)) {
+                refused = shown
+                onSceneFailed(BaseMap.Mapbox, org.beyondmaps.data.Failure.KeyRefused)
+            }
+        }
         mapView.viewport.addStatusObserver { _, to, reason ->
             if (to == ViewportStatus.Idle && following != Following.None && reason == com.mapbox.maps.plugin.viewport.data.ViewportStatusChangeReason.USER_INTERACTION) {
                 following = Following.None
@@ -1170,6 +1181,9 @@ class MapController(
     }
 
     companion object {
+        /** Whether what Mapbox's SDK says of a style it could not load is Mapbox turning the token down. */
+        internal fun refusal(message: String): Boolean = Regex("HTTP status code 40[13]\\b").containsMatchIn(message)
+
         private const val TAG = "Map"
         private const val PINS = "beyond-pins"
         private const val ROUTE = "beyond-route"

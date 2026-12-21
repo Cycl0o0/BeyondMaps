@@ -85,6 +85,8 @@ class CarMap(private val car: CarContext, private val owner: LifecycleOwner) : M
 
     /** Offers the map to the car, which answers with a surface to draw it on. */
     fun again() {
+        // Mapbox's SDK makes none without its token, and says so by stopping the app.
+        if (!graph.styles.starts) return
         // Without a style of its own: that of the app imports Mapbox's, which refuses to be there twice.
         host.setup(car, MapInitOptions(car, styleUri = null))
     }

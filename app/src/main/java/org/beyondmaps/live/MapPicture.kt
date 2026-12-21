@@ -33,11 +33,12 @@ data class Cover(val left: Int = 0, val top: Int = 0, val right: Int = 0, val bo
  * A picture of the map around a position, for where no map can move: the widget. The renderer of the app draws it, in the
  * same colors, then the dot of the position goes over it.
  */
-class MapPicture(private val context: Context) {
+class MapPicture(private val context: Context, private val starts: Boolean) {
     private val one = Mutex()
 
-    /** Null when the map cannot be had, without a connection for instance. Sizes in pixels. */
+    /** Null when the map cannot be had: without a connection for instance, or without the token Mapbox's SDK starts with. Sizes in pixels. */
     suspend fun draw(at: LatLon, accuracyM: Double?, width: Int, height: Int, scene: Scene, zoom: Double, density: Float, cover: Cover = Cover(), dot: Float = 1f): Bitmap? = one.withLock {
+        if (!starts) return null
         val map = withTimeoutOrNull(20_000) { withContext(Dispatchers.Main) { snapshot(at, width, height, scene, zoom, density, cover) } } ?: return null
         withContext(Dispatchers.Default) {
             map.copy(Bitmap.Config.ARGB_8888, true).also { b ->

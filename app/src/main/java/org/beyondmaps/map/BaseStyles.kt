@@ -18,8 +18,11 @@ import java.time.Year
 
 class Keys(val mapbox: String, val here: String, val tomtom: String, val esri: String)
 
-/** Why a base map cannot be shown: its service has no key, or its style is not in this build, which cannot fetch it. */
-enum class Lack { Key, Style }
+/**
+ * Why a base map cannot be shown: its service has no key, Mapbox's token is not there for the software that draws it, or
+ * its style is not in this build, which cannot fetch it.
+ */
+enum class Lack { Key, Token, Style }
 
 /**
  * The official vector styles of HERE, TomTom and Esri, which the Mapbox renderer draws like its own: HERE "Berlin",
@@ -40,7 +43,13 @@ class BaseStyles(
     /** HERE's style is not this project's to hand on: a build has it only when it was fetched (`:app:hereStyle`). */
     private val hereStyle by lazy { runCatching { asset(HERE_STYLE.format("day")) }.isSuccess }
 
-    /** No base map of this build has a key: there is nothing to draw. */
+    /**
+     * Mapbox's SDK draws every base map, and makes no map at all without Mapbox's token: with the key of another service
+     * alone, its map waits for that token too.
+     */
+    val starts: Boolean get() = keys.mapbox.isNotEmpty()
+
+    /** No base map of this build has what it takes: there is nothing to draw. */
     val none: Boolean get() = offered.none(::available)
 
     /**
@@ -57,6 +66,7 @@ class BaseStyles(
             BaseMap.TomTom -> keys.tomtom
             BaseMap.Esri -> keys.esri
         }.isEmpty() -> Lack.Key
+        !starts -> Lack.Token
         // Without it in the build, the app asks HERE for it with the key it has, where it has a place to keep it.
         base == BaseMap.Here && !hereStyle && kept == null -> Lack.Style
         else -> null

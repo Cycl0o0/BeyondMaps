@@ -58,6 +58,12 @@ class Phone(private val context: Context) {
     private var heardTrip = prefs.getLong("heardTrip", 0)
     private var askedAt = 0L
 
+    /**
+     * There is a token to draw the map with: the build's, or the one the phone sent. Mapbox's SDK makes no map without
+     * one, so a watch built without it waits for the phone's app to have run once.
+     */
+    val mapped = MutableStateFlow(BuildConfig.MAPBOX_TOKEN.isNotEmpty() || prefs.getString(TOKEN, null) != null)
+
     /** A trip is under way, as far as the watch knows. */
     fun guiding(): Boolean {
         val g = guidance.value?.g ?: return false
@@ -120,6 +126,7 @@ class Phone(private val context: Context) {
         if (BuildConfig.MAPBOX_TOKEN.isNotEmpty() || !sent.startsWith("pk.") || sent == prefs.getString(TOKEN, null)) return
         prefs.edit { putString(TOKEN, sent) }
         MapboxOptions.accessToken = sent
+        mapped.value = true
     }
 
     /** The turn of a prompt the wrist has not been tapped for yet; none for those said before the watch heard them. */

@@ -125,7 +125,7 @@ fun MapBody(model: AppModel, s: Settings, padding: PaddingValues) {
                         Box(Modifier.size(26.dp, 17.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(5.dp)).background(t.stripes[i]).border(1.dp, t.line, androidx.compose.foundation.shape.RoundedCornerShape(5.dp)))
                         Column(Modifier.weight(1f)) {
                             Text(listOf("Mapbox", "HERE", "TomTom", "Esri")[i], style = Type.row)
-                            Text(if (lack == null) listOf("Standard · 3D", "Berlin", "Street", "ArcGIS Navigation")[i] else stringResource(if (lack == Lack.Key) R.string.failure_no_key else R.string.base_no_style), style = Type.small, color = t.soft)
+                            Text(if (lack == null) listOf("Standard · 3D", "Berlin", "Street", "ArcGIS Navigation")[i] else stringResource(when (lack) { Lack.Key -> R.string.failure_no_key; Lack.Token -> R.string.base_no_token; Lack.Style -> R.string.base_no_style }), style = Type.small, color = t.soft)
                         }
                         if (drawn == base) Icon(Icons.Check, null, Modifier.size(20.dp), t.tint)
                     }

@@ -222,6 +222,27 @@ fun AroundMoved() = OnMap(trip = false) {
     Locate(onClick = {}, modifier = Modifier.align(Alignment.CenterEnd).offset(y = 34.dp).padding(end = 8.dp))
 }
 
+/** A watch built without Mapbox's token, before the phone has sent its own: no map, and why. */
+@Composable
+private fun Unmapped() = Wearing(null) {
+    Pictured {
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            Clock(Look.Ground)
+            NoMap(Modifier.align(Alignment.Center))
+        }
+    }
+}
+
+@PreviewTest
+@Rounds
+@Composable
+fun NoToken() = Unmapped()
+
+@PreviewTest
+@RoundsFr
+@Composable
+fun NoTokenFr() = Unmapped()
+
 private val credited = listOf(
     WatchMap.Credit("© Mapbox", "https://www.mapbox.com/about/maps/", false),
     WatchMap.Credit("© OpenStreetMap", "https://www.openstreetmap.org/copyright", false),

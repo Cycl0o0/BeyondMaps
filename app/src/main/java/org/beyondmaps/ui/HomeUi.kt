@@ -89,7 +89,7 @@ fun HomeBody(model: AppModel, home: HomePanel, settings: org.beyondmaps.data.Set
     LazyColumn(contentPadding = padding) {
         // An empty map says nothing of why it is empty.
         if (model.graph.styles.none) item("nomap") {
-            Notice(stringResource(R.string.map_no_key), Modifier.padding(top = 6.dp), Icons.Key, if (model.graph.ownKeys != null) stringResource(R.string.keys) else null) { model.openKeys() }
+            Notice(stringResource(if (model.graph.styles.starts) R.string.map_no_key else R.string.map_no_token), Modifier.padding(top = 6.dp), Icons.Key, if (model.graph.ownKeys != null) stringResource(R.string.keys) else null) { model.openKeys() }
         }
         item("sharing") { SharingRow(model, Modifier.padding(top = 6.dp)) }
         if (settings.history && settings.yearHidden < yearToTell() && yearInSeason()) item("year") { YearRow(model) { model.graph.settings.change { it.copy(yearHidden = yearToTell()) } } }

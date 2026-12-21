@@ -180,7 +180,7 @@ class Graph(val context: Context, /** The person's own keys, as they were kept w
     val pairings = Pairings(relay, context.getSharedPreferences("pairings", Context.MODE_PRIVATE), saved.all, saved::take, Build.MODEL, scope)
     val presence = Presence(context.getSharedPreferences("presence", Context.MODE_PRIVATE), scope, saved.items, { settings.state.value.live || shares.running.isNotEmpty() || PositionWidget.placed }, { places.addressBy(it, Service.Mapbox) })
     val recorder = Recorder(context, history, scope, { settings.state.value.takeIf { it.history }?.historyDetail }, ::need, location::accept)
-    val pictures = MapPicture(context)
+    val pictures = MapPicture(context, styles.starts)
 
     /** The address of tiles the map fetches by itself: the site's, for a build that asks through one. */
     fun tiles(address: String): String = doors?.tiles(address) ?: address

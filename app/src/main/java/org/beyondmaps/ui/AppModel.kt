@@ -177,7 +177,10 @@ class AppModel(val graph: Graph) : ViewModel() {
             message = graph.context.getString(R.string.map_failed, base.name, graph.words.failure(failure))
             // Another that can be shown, when there is one: none that already failed, or two without a network would take turns.
             failed += base
-            graph.styles.offered.firstOrNull { it !in failed && graph.styles.available(it) }?.let { other -> graph.settings.change { it.copy(base = other) } }
+            // Mapbox's software draws them all: with a token it turns down, no other map takes the place of its own.
+            if (base != BaseMap.Mapbox || failure != org.beyondmaps.data.Failure.KeyRefused) {
+                graph.styles.offered.firstOrNull { it !in failed && graph.styles.available(it) }?.let { other -> graph.settings.change { it.copy(base = other) } }
+            }
         }
 
         viewModelScope.launch {

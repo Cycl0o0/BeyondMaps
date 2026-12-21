@@ -109,6 +109,7 @@
     <string name="avoiding">Avoiding %1$d</string>
     <string name="base_map">Map by</string>
     <string name="base_no_style">Its style is not in this build</string>
+    <string name="base_no_token">Needs Mapbox’s token too</string>
     <string name="battery">Battery</string>
     <string name="bike_quiet">Quiet: cycle paths and small streets</string>
     <string name="board_at">Board at %1$s</string>
@@ -384,6 +385,7 @@
     <string name="map">Map</string>
     <string name="map_failed">%1$s’s map is not available: %2$s</string>
     <string name="map_no_key">This app has no key for a map, so it draws none.</string>
+    <string name="map_no_token">Mapbox’s software draws the map, whichever one you choose, and it needs a Mapbox token to start.</string>
     <string name="matched">Matched</string>
     <string name="matched_area">locality</string>
     <string name="matched_number">street number</string>

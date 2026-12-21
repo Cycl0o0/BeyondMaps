@@ -197,7 +197,7 @@ jobs:
           FUNDING_URL: ${{ vars.FUNDING_URL }}
         run: |
           sha256sum *.apk > SHA256SUMS.txt
-          open="holds no key. It draws every base map and switches on each service you type a key for, in Yours › Map services › Keys."
+          open="holds no key. Type your own in Yours › Map services › Keys: a Mapbox token first, whose SDK draws every base map, then a key for each service you want."
           {
             if ls *-ready.apk > /dev/null 2>&1; then
               echo "Each app comes in two builds. Install one of them: they are the same app, signed with the same key."

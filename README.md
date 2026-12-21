@@ -98,6 +98,10 @@ A key typed there takes the place of the build's, and a build made without any k
 kept on that phone alone, sealed with a key of the Android Keystore, and go to no backup nor to another phone. The app
 starts again when they are saved. For Mapbox it has to be a public token (`pk.`): the app refuses any other.
 
+Mapbox's token comes first. Its SDK draws the map whatever the base map, and makes none without a token: until one is
+typed the app shows no map and says so, and the map of HERE, TomTom or Esri waits for it too. The search, the routes
+and the rest of a service work with that service's key alone.
+
 ### Through a site
 
 With `relay` in `local.properties`, the build is given no key but Mapbox's public token, whatever is in `keys/`. It asks
@@ -142,8 +146,8 @@ adb -s <watch> install -r wear/build/outputs/apk/release/wear-release.apk
 
 The watch app has the same application id as the phone's and must be signed with the same key: Wear OS only lets two
 apps talk when both match. Its map is Mapbox's and needs Mapbox's token: the one of `mapbox.api` or, when it was built
-without it, the one of the phone's app, which hands it over. A build whose `maps` leaves Mapbox out has no map on the
-wrist. Its screens are drawn on your computer, without a watch,
+without it, the one of the phone's app, which hands it over: until then the watch shows no map and says to open the
+phone's app. A build whose `maps` leaves Mapbox out has no map on the wrist. Its screens are drawn on your computer, without a watch,
 by `./gradlew :wear:updateDebugScreenshotTest`; the pictures are in `wear/src/screenshotTestDebug/reference/`.
 
 ### Android Auto
@@ -174,7 +178,7 @@ Pushing a tag `v<version>` builds the phone app and the watch app and attaches t
 
 | Build | What it holds | What it does |
 | --- | --- | --- |
-| `open` | No key. | Every base map. Each service works once you have typed your own key for it, in **Yours › Map services › Keys**; the keys stay on the phone. |
+| `open` | No key. | Every base map, once you have typed a Mapbox token: its SDK draws them all. Each service works once you have typed your own key for it, in **Yours › Map services › Keys**; the keys stay on the phone. |
 | `ready` | Mapbox's public token. | Works as it is, on Mapbox's map alone. What it asks of the other services goes through a [site open to all](web/README.md#a-site-open-to-all), which holds their keys. |
 
 Both are the same app under the same name, signed with the same key: one can be installed over the other.

@@ -12,6 +12,7 @@
     <string name="refresh">Refresh</string>
     <string name="allow_location">Allow the location to see where you are.</string>
     <string name="allow">Allow</string>
+    <string name="no_token">Open the app on your phone: the map needs its Mapbox token.</string>
     <string name="locate">My position</string>
     <string name="end_trip">End trip</string>
     <string name="end_trip_sure">End?</string>
