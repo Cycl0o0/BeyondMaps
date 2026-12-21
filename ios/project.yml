@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.3"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "1.0.4"
+    CURRENT_PROJECT_VERSION: "5"
     # The script that gives the build its keys reads them where they are kept, outside of this folder.
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
 packages:
