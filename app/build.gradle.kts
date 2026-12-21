@@ -85,8 +85,8 @@ android {
         applicationId = "org.beyondmaps"
         minSdk = 34
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         // 64-bit ARM alone, unless local.properties names others (`abi=arm64-v8a,x86_64`): the Mapbox libraries for each
         // would add a third to the APK.
