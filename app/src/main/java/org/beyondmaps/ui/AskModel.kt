@@ -273,7 +273,9 @@ private suspend fun AppModel.use(p: AskPanel, c: Grok.Event.Call): JsonElement {
     } catch (e: Exception) {
         use.failure = e.failure
         use.done = true
-        o("error" to ((e as? ServiceException)?.message ?: "BeyondMaps: ${graph.words.failure(e.failure)}"))
+        // Not even AccuWeather's refusal is given to the model: its terms keep what it answers from AI models.
+        val told = if (c.name == "weather") null else (e as? ServiceException)?.message
+        o("error" to (told ?: "BeyondMaps: ${graph.words.failure(e.failure)}"))
     }
 }
 

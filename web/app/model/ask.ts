@@ -203,7 +203,9 @@ async function use(p: AskPanel, c: Call, signal: AbortSignal): Promise<Json> {
 		if (!(e instanceof ServiceError)) console.warn("Topo", c.name, e);
 		u.failure = failure;
 		u.done = true;
-		return { error: e instanceof ServiceError ? e.message : `BeyondMaps: ${failureText(failure)}` };
+		// Not even AccuWeather's refusal is given to the model: its terms keep what it answers from AI models.
+		const told = c.name === "weather" ? null : e instanceof ServiceError ? e.message : null;
+		return { error: told ?? `BeyondMaps: ${failureText(failure)}` };
 	}
 }
 
