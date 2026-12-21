@@ -1,12 +1,13 @@
 # BeyondMaps
 
-A map app for Android that puts the same question to several map services and shows what each of them answers. A
-place, an address or a route is asked of Mapbox, HERE, TomTom and Esri at once, and of the open services Transitous and
-Valhalla. The app keeps the best of each answer and says which service it comes from.
+A map app for Android, iPhone and iPad that puts the same question to several map services and shows what each of
+them answers. A place, an address or a route is asked of Mapbox, HERE, TomTom and Esri at once, and of the open
+services Transitous and Valhalla. The app keeps the best of each answer and says which service it comes from.
 
-There is a phone app, a companion for Wear OS, a screen for Android Auto and a [web version](web/README.md), open to
-all at [beyond.maps.cyclooo.fr](https://beyond.maps.cyclooo.fr). You can take a [release](#releases), or build the app
-with your own keys: a service you have no key for is switched off. The app speaks English and French.
+There is a phone app, a companion for Wear OS, a screen for Android Auto, an [app for iPhone and iPad](#iphone-and-ipad)
+and a [web version](web/README.md), open to all at [beyond.maps.cyclooo.fr](https://beyond.maps.cyclooo.fr). You can
+take a [release](#releases), or build the app with your own keys: a service you have no key for is switched off. The
+app speaks English and French.
 
 ## What it does
 
@@ -171,6 +172,33 @@ adb shell pm set-app-links-user-selection --user 0 --package org.beyondmaps true
 
 To go back, run the first with `true` and the second with `false`.
 
+### iPhone and iPad
+
+[`ios/`](ios) is the app for iPhone and iPad, written in Swift: the same screens and the same services as on Android,
+built with the same keys, read from the same places (`keys/`, `local.properties` and `gradle.properties`). It asks for
+iOS 17. Building it takes a Mac with Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen), which makes the
+Xcode project from `ios/project.yml`:
+
+```sh
+cd ios
+xcodegen generate
+open BeyondMaps.xcodeproj
+```
+
+Choose your team under **Signing & Capabilities**, then run it on your phone. Mapbox's SDK comes through Swift Package
+Manager at the first build. The releases have no build for iPhone: Apple installs an app from its store, or from Xcode
+onto the phone of the person who builds it, and with a free Apple account that installation lasts seven days.
+
+What it does not have: the watch, the car, the widgets, and the notifications of guidance, of the history and of
+sharing. Mapbox gives the plans of buildings to its Android SDK alone, so the floors indoors come from OpenStreetMap.
+iOS gives the position to an app closed by the system, but not to one the person has swiped away: the history and
+sharing stop then, until the app is opened again. An invitation to follow someone is pasted in the app, or typed in
+its search.
+
+The colors of the themes, the icons and the texts are written once, in the Android app; `swift scripts/generate.swift`,
+in `ios/`, makes the iOS app's copies of them. The few texts that say something else on an iPhone are in
+[`ios/texts/`](ios/texts), laid over Android's.
+
 ## Releases
 
 Pushing a tag `v<version>` builds the phone app and the watch app and attaches them to a release of that name
@@ -266,10 +294,11 @@ keeps none. The code can be pasted instead.
 ```sh
 ./gradlew :palette:test :link:test :app:testDebugUnitTest :wear:testDebugUnitTest
 ./gradlew :app:validateDebugScreenshotTest :wear:validateDebugScreenshotTest
+(cd ios && swift test)
 ```
 
 The second line draws the themes, AccuWeather's logo where the app shows it and the watch's screens again, and
-compares them with the pictures kept in the repository.
+compares them with the pictures kept in the repository. The third tests the engine of the iOS app, on a Mac.
 
 The services are not called by the tests. What they answer is read from [`testdata/`](testdata/README.md): answers in
 each service's own format, all of them made up, in a town that does not exist. The web version has tests of its own
@@ -281,6 +310,7 @@ each service's own format, all of them made up, in a town that does not exist. T
 | --- | --- |
 | `app/` | The phone app. `core/` is plain Kotlin and tested: geodesy, how the services' answers are weighed against each other, guidance, the reading of history files, vector tiles. `data/` holds the services, their allowances and what is stored; `map/` the rendering; `ui/` the screens, in Compose; `car/` the screen of the car; `location/` where the phone is; `guidance/`, `history/` and `live/` what runs while the app is closed; `widget/` the widgets; `watch/` what is sent to the watch. |
 | `wear/` | The watch app and its tile. |
+| `ios/` | The app for iPhone and iPad. `BeyondMaps/Engine/` is plain Swift and tested, like `core/` and `data/` on Android; `UI/` holds the screens, in SwiftUI, `Map/` the rendering, `Location/` where the phone is, `Guidance/`, `History/` and `Live/` what runs while the app is in the background. |
 | `link/` | What the phone and the watch say to each other. |
 | `palette/` | The themes. |
 | `web/` | The web version. |

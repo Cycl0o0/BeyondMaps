@@ -1,0 +1,5 @@
+"NSLocationWhenInUseUsageDescription" = "Pour te montrer sur la carte avec les départs autour de toi, et trouver le chemin depuis où tu es.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Pour garder l’historique de tes positions, et partager ta position avec qui tu choisis, même l’app fermée.";
+"NSCameraUsageDescription" = "L’appareil photo lit le code, et rien d’autre : aucune image n’est gardée ni envoyée.";
+"NSMicrophoneUsageDescription" = "Pour chercher en parlant.";
+"NSSpeechRecognitionUsageDescription" = "Ce que tu dis devient la recherche.";

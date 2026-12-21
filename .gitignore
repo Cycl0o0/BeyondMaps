@@ -19,3 +19,9 @@ hs_err_pid*.log
 .idea/
 *.iml
 .DS_Store
+
+# iOS: the project Xcode opens is made by xcodegen, and SwiftPM builds the tests of the engine beside it
+ios/BeyondMaps.xcodeproj/
+ios/BeyondMaps/Info.plist
+ios/.build/
+ios/.swiftpm/

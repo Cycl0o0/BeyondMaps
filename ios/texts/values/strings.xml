@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the iPhone's own screens call otherwise: each text takes the place of the Android app's of the same name. -->
+<resources>
+    <string name="history_always">Without “Always”, recording stops when the phone restarts or the system closes the app.</string>
+    <string name="history_import_about">Google Maps: profile picture › Settings › Personal content › Export Timeline data. Older Takeout archives and GPX tracks too.</string>
+</resources>

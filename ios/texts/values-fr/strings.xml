@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_always">Sans « Toujours », l’enregistrement s’arrête au redémarrage du téléphone ou quand le système ferme l’app.</string>
+    <string name="history_import_about">Google Maps : photo de profil › Paramètres › Contenu personnel › Exporter les données de Vos trajets. Anciennes archives Takeout et traces GPX aussi.</string>
+</resources>

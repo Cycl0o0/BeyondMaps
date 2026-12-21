@@ -15,10 +15,12 @@ Its files are the ones AccuWeather hands out, unchanged:
 - web/app/ui/accuweather/AW_RGB_R.svg and AW_White_R.svg, the logo in a line;
 - web/app/ui/accuweather/AW_Stacked_RGB_R.svg and AW_Stacked_White_R.svg, the stacked logo;
 - app/src/main/res/drawable/aw_rgb_r.xml, aw_white_r.xml, aw_stacked_rgb_r.xml and aw_stacked_white_r.xml: the same
-  four, their paths and colors copied as they are into the form Android draws.
+  four, their paths and colors copied as they are into the form Android draws;
+- ios/BeyondMaps/Resources/Assets.xcassets/aw_rgb_r, aw_white_r, aw_stacked_rgb_r and aw_stacked_white_r: the same
+  four SVG files, with the color of each shape written on the shape itself, since iOS reads no style sheet in them.
 
-How it is shown, in ui/WeatherUi.kt on the phone and web/app/ui/weather.tsx on the web, linked to
-https://www.accuweather.com:
+How it is shown, in ui/WeatherUi.kt on the phone, ios/BeyondMaps/UI/WeatherUi.swift on iPhone and iPad and
+web/app/ui/weather.tsx on the web, linked to https://www.accuweather.com:
 - in color on a light ground and in white on a dark one, never recolored, cropped or redrawn;
 - in a line beside the title of the weather's panel, 114 wide (the guidelines keep this drawing for 110 and more),
   with half the height of its sun left clear around it;
@@ -26,11 +28,14 @@ https://www.accuweather.com:
   left clear: on the map, at the end of a row and, on a narrow screen, beside the title.
 
 What the terms ask of the app and of its web version, and where it is kept:
-- its logo with its link on every screen that shows the data (ui/WeatherUi.kt; web/app/ui/weather.tsx);
-- the data shown as given, its links unchanged (data/Weather.kt; web/app/data/weather.ts);
-- nothing kept past two weeks: a place's key thirteen days, the rest an hour at most (data/Weather.kt). On the web
-  the server keeps nothing and tells the browser those same durations (web/src/maps.ts), and nothing is written
-  outside the browser's own cache;
+- its logo with its link on every screen that shows the data (ui/WeatherUi.kt; ios/BeyondMaps/UI/WeatherUi.swift;
+  web/app/ui/weather.tsx);
+- the data shown as given, its links unchanged (data/Weather.kt; ios/BeyondMaps/Engine/Data/Weather.swift;
+  web/app/data/weather.ts);
+- nothing kept past two weeks: a place's key thirteen days, the rest an hour at most (data/Weather.kt and
+  ios/BeyondMaps/Engine/Data/Weather.swift). On the web the server keeps nothing and tells the browser those same
+  durations (web/src/maps.ts), and nothing is written outside the browser's own cache;
 - no other weather beside it;
-- nothing of it given to an AI model: Topo shows it and is told nothing of it (ui/AskModel.kt and
-  web/app/core/ask.ts, skyShown).
+- nothing of it given to an AI model: Topo shows it and is told nothing of it (ui/AskModel.kt,
+  ios/BeyondMaps/Engine/Data/AskTools.swift and web/app/core/ask.ts, skyShown), not even what AccuWeather answers
+  when it refuses a request (ui/AskModel.kt, ios/BeyondMaps/UI/AskModel.swift and web/app/model/ask.ts).
