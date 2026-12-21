@@ -42,8 +42,11 @@ export const PRODUCTS = {
 	 */
 	TripadvisorContent: { source: "Tripadvisor", free: 1_000, once: true },
 	YelpReviews: { source: "Yelp", free: 15_000, daily: 500 },
-	/** The weather: what AccuWeather's smallest plan holds each month (2 $); its trial of two weeks gives 500 a day. Nothing of it is free past the trial. */
-	AccuWeather: { source: "AccuWeather", free: 15_000 },
+	/**
+	 * The weather: what AccuWeather's smallest plan holds each month (2 $), and its trial of two weeks, 500 a day, after
+	 * which the key stops for everyone who shares it. Nothing of it is free past the trial.
+	 */
+	AccuWeather: { source: "AccuWeather", free: 15_000, daily: 500 },
 	Transitous: { source: "Transitous", free: null, open: 300_000 },
 	Valhalla: { source: "Valhalla", free: null, open: 60_000 },
 	/** The plans inside buildings, from Overpass's volunteers: counted, without an allowance. */

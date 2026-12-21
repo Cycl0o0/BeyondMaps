@@ -121,18 +121,19 @@ of the app show everyone what was taken of each service, against what the site m
 **Each visitor has a part of it.** Nobody signs in, so visitors are told apart by the address they come from (an IPv6
 network counts as one). An address may ask 300 questions a minute, and 1,500 tiles and photos; Cloudflare counts that
 close to the visitor, before the site does any work (`ASKS` and `BULK` in `cloudflare.config.ts`). The site itself
-takes in a day no more than a tenth of what it may take in a month of each product, so that a bad day, or someone who
+takes in a day no more than a third of what it may take in a month of each product, so that a bad day, or someone who
 comes from many addresses, closes a service until the next day and not until the next month. Of that day an address
-may take half (a tenth of what is given once and never again, as Tripadvisor's answers), never more than 1,500 nor
-less than 10, and open the map 100 times: a household, an office or a phone network is often one address, and the
-part is there so that one does not take the day from the others, not to count what a person asks. Yelp answers a key
-500 times a day and then stops for everyone who shares it, so of Yelp the site's day is its `share` of that. People
-behind one address share one part. The site does not keep the addresses: it counts under a number made from the
-address and a secret of the day, and deletes both the next day, whether or not anyone comes.
+may take half (a tenth of what is given once and never again, as Tripadvisor's answers), never more than 5,000 nor
+less than 10, and open the map 1,000 times: a household, an office or a phone network is often one address, and the
+part is there so that one does not take the day from the others, not to count what a person asks. Yelp and AccuWeather
+answer a key 500 times a day and then stop for everyone who shares it, so of them the site's day is its `share` of
+that. People behind one address share one part. The site does not keep the addresses: it counts under a number made
+from the address and a secret of the day, and deletes both the next day, whether or not anyone comes.
 
-The small allowances are soon reached all the same. Of 5,000 searches a month, a `share` of 0.3 leaves the site 150 a
-day and an address 75; of 1,000 detailed places, 30 a day for everyone. The apps then say that the day's allowance is
-used up, and go on with the services that still answer. A larger `share`, or `caps`, is how a site gives more.
+The small allowances are soon reached all the same. Of 5,000 searches a month, a `share` of 0.3 leaves the site 500 a
+day and an address 250, and three such days take the month; of 1,000 detailed places, 100 a day for everyone. The apps
+then say that the day's allowance is used up, and go on with the services that still answer. A larger `share`, or
+`caps`, is how a site gives more.
 
 **Only what the app asks.** The site is not a way to your keys for anything else. It passes on the requests the apps
 make, by a list that names each path and each parameter ([`src/rules.ts`](src/rules.ts)); a parameter that is not on

@@ -27,7 +27,7 @@ function end(product: Product, of: Taking = site): number | null {
 }
 
 /** A public site takes in a day no more than this part of what it may take in a month: a bad day is not the end of the month. */
-const DAYS = 10;
+const DAYS = 3;
 /**
  * A visitor may take this part of the site's day. It is there so that no one takes the day from everyone else, not to
  * count what a person asks: an address is a household, an office or a phone network as often as one person, and
@@ -37,14 +37,14 @@ const DAY_PART = 2;
 /** Of what is given once and never again, this part: each answer taken is one fewer for good. */
 const ONCE_PART = 10;
 /** And of nothing more than this, however much the site may take. */
-const MOST_A_DAY = 1_500;
+const MOST_A_DAY = 5_000;
 /** Nor less than this, of what the site has any of. */
 const LEAST_A_DAY = 10;
 /**
  * The map is drawn once for each time the page is opened, and without it the site shows nothing: an address opens it
  * this often in a day, so that one which opens it in a loop leaves the others theirs.
  */
-const OWN: Partial<Record<Product, number>> = { MapboxMaps: 100 };
+const OWN: Partial<Record<Product, number>> = { MapboxMaps: 1_000 };
 
 /** What all the visitors of a public site may take of a product in a day; null when nothing holds the site back. */
 export function dayOf(product: Product, of: Taking = site): number | null {
