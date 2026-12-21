@@ -301,6 +301,11 @@ The second line draws the themes, AccuWeather's logo where the app shows it, a r
 watch's screens again, and compares them with the pictures kept in the repository. The third tests the engine of the iOS
 app, on a Mac.
 
+GitHub runs the first line and the web version's tests at each push to `main` and on each pull request
+([`.github/workflows/check.yml`](.github/workflows/check.yml)). On a Mac, it also checks that the iOS app's texts,
+colors and icons are still the Android app's, runs the third line, and builds the iOS app for the simulator, without a
+key.
+
 The services are not called by the tests. What they answer is read from [`testdata/`](testdata/README.md): answers in
 each service's own format, all of them made up, in a town that does not exist. The web version has tests of its own
 (`npm test` in `web/`), which read the same folder.

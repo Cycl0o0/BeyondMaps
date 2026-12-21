@@ -1,6 +1,7 @@
 name: Check
 
-# The tests of the apps and of the web version. They need no key and call no service (README.md, "Tests").
+# The tests of the apps and of the web version, and the iOS app built for the simulator. They need no key and call no
+# service (README.md, "Tests").
 
 on:
   push:
@@ -49,3 +50,23 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test -- run
+
+  ios:
+    name: iPhone and iPad
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The texts, the colors and the icons are the Android app's: made again here, they have to come out the same.
+      - run: swift scripts/generate.swift
+      - run: git status --porcelain && test -z "$(git status --porcelain)"
+      - run: swift test
+      - run: brew install xcodegen && xcodegen generate
+      # Without a key, and for the simulator, which needs no signing: in Debug, with the labs, and in Release, without.
+      - run: xcodebuild build -project BeyondMaps.xcodeproj -scheme BeyondMaps -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+      - run: xcodebuild build -project BeyondMaps.xcodeproj -scheme BeyondMaps -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
