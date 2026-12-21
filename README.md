@@ -186,8 +186,12 @@ open BeyondMaps.xcodeproj
 ```
 
 Choose your team under **Signing & Capabilities**, then run it on your phone. Mapbox's SDK comes through Swift Package
-Manager at the first build. The releases have no build for iPhone: Apple installs an app from its store, or from Xcode
-onto the phone of the person who builds it, and with a free Apple account that installation lasts seven days.
+Manager at the first build.
+
+Each release also has the app built, in the same two ways as on Android (`BeyondMaps-iOS-<version>-open.ipa` and
+`-ready.ipa`), but not signed: Apple installs an app only once it is signed, and signs one for everyone only through its
+store. Sign it with your own Apple account as you install it, with AltStore, SideStore or Sideloadly for instance. With a
+free account, that signature lasts seven days, as it does for an app run from Xcode.
 
 What it does not have: the watch, the car, the widgets, and the notifications of guidance, of the history and of
 sharing. Mapbox gives the plans of buildings to its Android SDK alone, so the floors indoors come from OpenStreetMap.
@@ -201,16 +205,18 @@ in `ios/`, makes the iOS app's copies of them. The few texts that say something 
 
 ## Releases
 
-Pushing a tag `v<version>` builds the phone app and the watch app and attaches them to a release of that name
-([`.github/workflows/release.yml`](.github/workflows/release.yml)). The version is `versionName` in
-`app/build.gradle.kts`, which the tag has to match. Each app comes in two builds:
+Pushing a tag `v<version>` builds the phone app, the watch app and the app for iPhone and iPad, and attaches them to a
+release of that name ([`.github/workflows/release.yml`](.github/workflows/release.yml)). The version is `versionName` in
+`app/build.gradle.kts` and `MARKETING_VERSION` in `ios/project.yml`, which the tag has to match. Each app comes in two
+builds:
 
 | Build | What it holds | What it does |
 | --- | --- | --- |
 | `open` | No key. | Every base map, once you have typed a Mapbox token: its SDK draws them all. Each service works once you have typed your own key for it, in **Yours › Map services › Keys**; the keys stay on the phone. |
 | `ready` | Mapbox's public token. | Works as it is, on Mapbox's map alone. What it asks of the other services goes through a [site open to all](web/README.md#a-site-open-to-all), which holds their keys. |
 
-Both are the same app under the same name, signed with the same key: one can be installed over the other.
+On Android, both are the same app under the same name, signed with the same key: one can be installed over the other.
+The iOS app is not signed ([iPhone and iPad](#iphone-and-ipad)).
 
 **A key inside an app is not a secret.** Whoever has the file can read the key out of it and use it without the app,
 its counters or its limits. Mapbox's public token is made to be handed out that way, though what is asked with it is

@@ -1,6 +1,7 @@
 name: Release
 
-# A tag such as v1.2.0 builds the phone app and the watch app, twice, and attaches them to a release of that name:
+# A tag such as v1.2.0 builds the phone app, the watch app and the iOS app, twice, and attaches them to a release of that
+# name:
 #
 #   open    no key inside. Every base map; each person types their own keys in the app.
 #   ready   Mapbox's map alone, with what this repository was given as secrets and variables.
@@ -66,41 +67,7 @@ jobs:
           TRIPADVISOR_KEY: ${{ secrets.TRIPADVISOR_KEY }}
           ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
           GROK_KEY: ${{ secrets.GROK_KEY }}
-        run: |
-          : > local.properties
-          if [ "$VARIANT" = open ]; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ -z "$MAPBOX_TOKEN" ]; then
-            echo "::notice::No MAPBOX_TOKEN among the secrets of this repository: the \"ready\" build is left out."
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          case "$MAPBOX_TOKEN" in
-            pk.*) ;;
-            *) echo "::error::MAPBOX_TOKEN has to be a public token (pk.): an app can only be given one of those."; exit 1 ;;
-          esac
-          mkdir -p keys
-          # A key that is put in an app can be read out of it by anyone who has the file. Mapbox's public token is made
-          # for that, and is the only one written when RELAY_URL names a site: the app asks the rest through it, and
-          # the site keeps the other keys (web/README.md, "A site open to all").
-          key() { if [ -n "$2" ]; then printf '%s\n' "$2" > "keys/$1.api"; fi; }
-          key mapbox "$MAPBOX_TOKEN"
-          echo "maps=Mapbox" >> local.properties
-          if [ -n "$RELAY_URL" ]; then
-            echo "relay=${RELAY_URL%/}" >> local.properties
-          else
-            # Without a site, the other keys this repository was given go into the app.
-            key here "$HERE_KEY"
-            key tomtom "$TOMTOM_KEY"
-            key arcgis "$ESRI_KEY"
-            key yelp "$YELP_KEY"
-            key tripadvisor "$TRIPADVISOR_KEY"
-            key accuweather "$ACCUWEATHER_KEY"
-            key grok "$GROK_KEY"
-          fi
-          echo "build=true" >> "$GITHUB_OUTPUT"
+        run: sh .github/keys.sh
 
       # The same key has to sign every release, or a phone refuses to update from one to the next.
       - name: Signing key
@@ -174,10 +141,95 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  ios:
+    name: iOS (${{ matrix.variant }})
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [open, ready]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        run: |
+          ios=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"$/\1/p' ios/project.yml | head -n 1)
+          if [ -z "$ios" ]; then
+            echo "::error::ios/project.yml names no version."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$ios" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME and ios/project.yml says $ios: they have to agree."
+            exit 1
+          fi
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+
+      - name: Keys
+        id: keys
+        env:
+          VARIANT: ${{ matrix.variant }}
+          RELAY_URL: ${{ vars.RELAY_URL }}
+          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
+          HERE_KEY: ${{ secrets.HERE_KEY }}
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+          ESRI_KEY: ${{ secrets.ESRI_KEY }}
+          YELP_KEY: ${{ secrets.YELP_KEY }}
+          TRIPADVISOR_KEY: ${{ secrets.TRIPADVISOR_KEY }}
+          ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
+          GROK_KEY: ${{ secrets.GROK_KEY }}
+        run: sh .github/keys.sh
+
+      # Apple installs an app only once it is signed, and signs one for everyone only through its store: the app is
+      # built unsigned, for whoever installs it to sign it with their own Apple account.
+      - name: Build
+        if: steps.keys.outputs.build == 'true'
+        working-directory: ios
+        env:
+          VARIANT: ${{ matrix.variant }}
+          FUNDING: ${{ vars.FUNDING_URL }}
+        run: |
+          # The app links to the code it was built from, as its license asks (README.md, "License").
+          if [ "$GITHUB_REF_TYPE" = tag ]; then at=$GITHUB_REF_NAME; else at=$GITHUB_SHA; fi
+          export SOURCE_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$at"
+          # And, where it runs on someone's keys, to where one can help pay for them.
+          if [ "$VARIANT" = ready ]; then export FUNDING_URL="$FUNDING"; fi
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild build -project BeyondMaps.xcodeproj -scheme BeyondMaps -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO
+
+      - name: Name the file
+        if: steps.keys.outputs.build == 'true'
+        env:
+          IOS: ${{ steps.version.outputs.ios }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p out/Payload
+          cp -R "$RUNNER_TEMP/ios/Build/Products/Release-iphoneos/BeyondMaps.app" out/Payload/
+          cd out
+          zip -qry "BeyondMaps-iOS-$IOS-$VARIANT.ipa" Payload
+          rm -rf Payload
+
+      - name: Put the keys away
+        if: always()
+        run: rm -rf keys local.properties "$RUNNER_TEMP/ios"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.keys.outputs.build == 'true'
+        with:
+          name: ipa-${{ matrix.variant }}
+          path: out/*.ipa
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
     name: Publish
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [build, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -185,7 +237,6 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: apk-*
           merge-multiple: true
           path: out
 
@@ -196,11 +247,11 @@ jobs:
           RELAY_URL: ${{ vars.RELAY_URL }}
           FUNDING_URL: ${{ vars.FUNDING_URL }}
         run: |
-          sha256sum *.apk > SHA256SUMS.txt
+          sha256sum *.apk *.ipa > SHA256SUMS.txt
           open="holds no key. Type your own in Yours › Map services › Keys: a Mapbox token first, whose SDK draws every base map, then a key for each service you want."
           {
             if ls *-ready.apk > /dev/null 2>&1; then
-              echo "Each app comes in two builds. Install one of them: they are the same app, signed with the same key."
+              echo "Each app comes in two builds. Install one of them: they are the same app."
               echo
               echo "- **open** $open"
               if [ -n "$RELAY_URL" ]; then
@@ -213,12 +264,16 @@ jobs:
                 echo "What the **ready** build asks is paid for by whoever keeps it running. To help: $FUNDING_URL"
               fi
             else
-              echo "This build $open"
+              echo "Every app here $open"
             fi
             echo
-            echo "\`BeyondMaps-Wear\` is the companion for Wear OS. \`SHA256SUMS.txt\` lets you check what you downloaded."
+            echo "\`BeyondMaps\` is the phone app for Android and \`BeyondMaps-Wear\` its companion for Wear OS, both signed with the same key, so that one build can be installed over the other."
+            echo
+            echo "\`BeyondMaps-iOS\` is the app for iPhone and iPad, from iOS 17. Apple installs an app only once it is signed, and signs one for everyone only through its store: this one is not signed. Sign it with your own Apple account as you install it, with AltStore, SideStore or Sideloadly for instance, or build it with Xcode (README.md, \"iPhone and iPad\"). With a free Apple account, the signature lasts seven days."
+            echo
+            echo "\`SHA256SUMS.txt\` lets you check what you downloaded."
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" *.apk SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" *.apk *.ipa SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --title "BeyondMaps ${GITHUB_REF_NAME#v}" \
             --notes "$(cat "$RUNNER_TEMP/notes.md")" \
