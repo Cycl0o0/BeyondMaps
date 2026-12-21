@@ -352,7 +352,7 @@ export const texts = {
 	"key_use_yelp": "Notes et avis",
 	"keys": "Clés",
 	"keys_about": "Les tiennes, à la place de celles de cette version",
-	"keys_kept": "Une clé saisie ici prend la place de celle que cette version a reçue. Les clés restent sur ce téléphone, scellées par Android, et ne vont dans aucune sauvegarde. L’app redémarre pour les prendre.",
+	"keys_kept": "Une clé saisie ici prend la place de celle que cette version a reçue. Les clés restent sur ce téléphone, scellées par le téléphone lui-même, et ne vont dans aucune sauvegarde. L’app redémarre pour les prendre.",
 	"keys_not_kept": "Le téléphone n’a pas pu sceller les clés.",
 	"keys_save": "Enregistrer et redémarrer",
 	"lanes": "Voies {0} sur {1}",

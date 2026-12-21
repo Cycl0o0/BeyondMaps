@@ -352,7 +352,7 @@ export const texts = {
 	"key_use_yelp": "Ratings and reviews",
 	"keys": "Keys",
 	"keys_about": "Your own, in place of this build’s",
-	"keys_kept": "A key typed here takes the place of the one this build was given. Keys stay on this phone, sealed by Android, and go to no backup. The app starts again to take them.",
+	"keys_kept": "A key typed here takes the place of the one this build was given. Keys stay on this phone, sealed by the phone itself, and go to no backup. The app starts again to take them.",
 	"keys_not_kept": "The phone could not seal the keys.",
 	"keys_save": "Save and start again",
 	"lanes": "Lanes {0} of {1}",

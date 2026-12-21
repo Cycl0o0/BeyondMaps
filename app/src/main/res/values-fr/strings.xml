@@ -351,7 +351,7 @@
     <string name="key_use_yelp">Notes et avis</string>
     <string name="keys">Clés</string>
     <string name="keys_about">Les tiennes, à la place de celles de cette version</string>
-    <string name="keys_kept">Une clé saisie ici prend la place de celle que cette version a reçue. Les clés restent sur ce téléphone, scellées par Android, et ne vont dans aucune sauvegarde. L’app redémarre pour les prendre.</string>
+    <string name="keys_kept">Une clé saisie ici prend la place de celle que cette version a reçue. Les clés restent sur ce téléphone, scellées par le téléphone lui-même, et ne vont dans aucune sauvegarde. L’app redémarre pour les prendre.</string>
     <string name="keys_not_kept">Le téléphone n’a pas pu sceller les clés.</string>
     <string name="keys_save">Enregistrer et redémarrer</string>
     <string name="lanes">Voies %1$s sur %2$d</string>
