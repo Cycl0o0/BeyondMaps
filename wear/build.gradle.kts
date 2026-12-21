@@ -33,8 +33,8 @@ android {
         // Wear OS 3.
         minSdk = 30
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
 
         // Watches still run 32-bit ARM as often as 64-bit.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
