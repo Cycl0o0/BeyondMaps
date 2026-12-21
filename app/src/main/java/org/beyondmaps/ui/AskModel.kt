@@ -102,7 +102,7 @@ private val TOOLS = listOf(
     Tool("reach", "How far one gets from a place in a number of minutes, by car, on foot, by bike or by public transport; shown on the map.", schema("from" to text("$PLACE Default: here."), "minutes" to number("From 5 to 60."), "mode" to text("How to go.", listOf("drive", "transit", "walk", "cycle")), required = listOf("minutes", "mode"))),
     Tool("saved_places", "The person's saved places: home, work, favourites, and where the car is parked.", schema()),
     Tool("history_day", "What the person did on a day, from their location history: places with times, trips with mode, distance and line. Needs their permission.", schema("date" to text("The day, as 2026-12-18."), required = listOf("date")), private = true),
-    Tool("year_summary", "The person's year from their location history (Maps'Wrapped): distances and hours by way of going, places, towns, lines, records, habits. Needs their permission.", schema("year" to number("The year.")), private = true),
+    Tool("year_summary", "The person's year from their location history: distances and hours by way of going, places, towns, lines, records, habits. Needs their permission.", schema("year" to number("The year.")), private = true),
     Tool("weather", "Shows the person the weather of a place, from AccuWeather, in the app: what it is like now, with a row that opens the next hours and days. You are not told its figures: AccuWeather's terms keep them from AI models. Call it for any question about the weather, rain, wind, temperature or what to wear.", schema("place" to text("$PLACE Default: here."))),
     Tool("show_on_map", "Move the map to a place.", schema("place" to text(PLACE), "zoom" to number("From 3 (a country) to 18 (a building). Default 16.")), private = false),
 )
@@ -132,6 +132,7 @@ private fun AppModel.instructions(): String {
         In tool arguments, places are "here" (where the person is), "map" (the middle of what the map shows), "home", "work", a saved place's name, a name or an address, "lat,lon", or "#n" for the n-th place of the last search.
         The history tools ask the person for their permission themselves, with buttons, once a conversation: call them as soon as the history is needed, and never ask for permission in words. If a tool says it was refused, say you cannot see the history.
         The weather is AccuWeather's, and its terms forbid giving it to an AI model: the weather tool shows it to the person and tells you nothing of it. After calling it, say that the weather is on their screen and that the row opens the hours and days to come; never state, guess or recall a temperature, a sky or a forecast.
+        ${if (yearInSeason(now.toLocalDate())) "The app tells the person's year as \"Maps'Wrapped\": the year_summary tool reads it, and a row under your answer opens it." else "\"Maps'Wrapped\", the story of the person's year, is in the app from 6 November to 6 January only: asked for it at another time, say when it comes back. The year_summary tool gives a year's figures at any time."}
         If a tool fails, say which service did not answer. When a tool fails or finds nothing, say so: never give a time, a distance or a place that no tool returned.
     """.trimIndent()
 }
@@ -306,7 +307,7 @@ private fun AppModel.label(name: String, a: JsonObject, p: AskPanel): String {
         "reach" -> c.getString(R.string.ask_use_reach, a.int("minutes") ?: 15, spot("from"))
         "saved_places" -> c.getString(R.string.ask_use_saved)
         "history_day" -> c.getString(R.string.ask_use_day, a.str("date")?.let { runCatching { dayOf(LocalDate.parse(it), graph.locale) }.getOrNull() ?: it }.orEmpty())
-        "year_summary" -> c.getString(R.string.ask_use_year, a.int("year") ?: LocalDate.now().year)
+        "year_summary" -> c.getString(if (yearInSeason()) R.string.ask_use_year else R.string.ask_use_year_plain, a.int("year") ?: LocalDate.now().year)
         "show_on_map" -> c.getString(R.string.ask_use_show, spot("place"))
         "weather" -> c.getString(R.string.ask_use_weather, spot("place"))
         else -> name

@@ -184,7 +184,7 @@ fun SettingsBody(model: AppModel, s: Settings, saved: List<SavedPlace>, padding:
             ListRow(stringResource(R.string.saved_places), under = { Under("${saved.size}") }, lead = { RoleDisc(Role.Favorite, org.beyondmaps.core.Kind.Place) }, onClick = { model.openSavedList() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
             val recording by model.graph.recorder.state.collectAsStateWithLifecycle()
             ListRow(stringResource(R.string.history), under = { Under(stringResource(if (!s.history) R.string.off else if (recording.moving) R.string.recording_way else if (recording.on) R.string.recording_rest else R.string.history_not_running)) }, lead = { IconDisc(Icons.Past) }, onClick = { model.openTimeline() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
-            if (s.history) ListRow(stringResource(R.string.year_title, yearToTell()), under = { Under(stringResource(R.string.year_about)) }, lead = { IconDisc(Icons.Play) }, onClick = { model.openYear() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
+            if (s.history && yearInSeason()) ListRow(stringResource(R.string.year_title, yearToTell()), under = { Under(stringResource(R.string.year_about)) }, lead = { IconDisc(Icons.Play) }, onClick = { model.openYear() }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
             if (model.graph.offline.possible) {
                 val areas by model.graph.offline.areas.collectAsStateWithLifecycle()
                 val about = if (areas.isEmpty()) stringResource(if (s.keepTrips) R.string.offline_about else R.string.offline_about_off) else areas.joinToString { it.name }

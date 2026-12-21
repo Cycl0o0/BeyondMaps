@@ -223,7 +223,8 @@ private fun Finding(model: AppModel, s: Finding) {
         is Finding.Rentals -> for (r in s.list.take(4)) RentalRow(model, r) { model.openRental(r, System.currentTimeMillis()) }
         is Finding.Day -> ListRow(stringResource(R.string.ask_open_day), lead = { IconDisc(Icons.Past, ground = t.fill, ink = t.tint) }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), t.soft) }, onClick = { model.openTimeline(s.date) })
         is Finding.Sky -> SkyRow(model, s.glance) { model.openWeather(s.at) }
-        is Finding.Year -> ListRow(stringResource(R.string.year_title, s.year), lead = { IconDisc(Icons.Play, ground = t.fill, ink = t.tint) }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), t.soft) }, onClick = { model.openYear(s.year) })
+        // The row opens the year's story: out of its season there is none to open.
+        is Finding.Year -> if (yearInSeason()) ListRow(stringResource(R.string.year_title, s.year), lead = { IconDisc(Icons.Play, ground = t.fill, ink = t.tint) }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), t.soft) }, onClick = { model.openYear(s.year) })
     }
 }
 

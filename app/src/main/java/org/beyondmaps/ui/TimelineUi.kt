@@ -499,7 +499,7 @@ fun CalendarBody(model: AppModel, p: CalendarPanel, padding: PaddingValues) {
             item("places") { Heading(stringResource(R.string.places_seen), Modifier.padding(top = 16.dp)) }
             items(story.haunts.take(12), key = { it.at.latLon() }) { h -> HauntRow(model, h) { model.openHaunt(h) } }
         }
-        item("year") {
+        if (yearInSeason()) item("year") {
             ListRow(stringResource(R.string.year_title, p.month.year), Modifier.padding(top = 10.dp), lead = { IconDisc(Icons.Calendar, ground = tints.fill, ink = tints.tint) }, onClick = { model.openYear(p.month.year) }, trailing = { Icon(Icons.Forward, null, Modifier.size(16.dp), tints.soft) })
         }
     }

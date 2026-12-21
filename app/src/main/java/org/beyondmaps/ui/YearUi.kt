@@ -63,18 +63,26 @@ import java.time.format.TextStyle
 // ----- What the person asks of a year -----
 
 fun AppModel.openYear(year: Int = yearToTell()) {
-    if (guidance.value != null) return
+    if (guidance.value != null || !yearInSeason()) return
     val p = YearPanel(year)
     push(p)
     viewModelScope.launch { p.years = graph.days.years() }
     showYear(p, year)
 }
 
-/** The year one looks back on: this one, until the end of January. */
+/** The year one looks back on: the one that ends, and in January the one that just did. */
 fun yearToTell(today: LocalDate = LocalDate.now()): Int = if (today.monthValue == 1) today.year - 1 else today.year
 
-/** From the middle of December to the end of January: when years are told. */
-fun yearInSeason(today: LocalDate = LocalDate.now()): Boolean = today.monthValue == 1 || today.monthValue == 12 && today.dayOfMonth >= 10
+/**
+ * When years are told: from the sixth of November to the sixth of January, both days included. Outside those dates the
+ * year's story is nowhere in the app, neither offered nor opened.
+ */
+fun yearInSeason(today: LocalDate = LocalDate.now()): Boolean = when (today.month) {
+    Month.NOVEMBER -> today.dayOfMonth >= 6
+    Month.DECEMBER -> true
+    Month.JANUARY -> today.dayOfMonth <= 6
+    else -> false
+}
 
 fun AppModel.showYear(p: YearPanel, year: Int) {
     p.year = year

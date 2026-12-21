@@ -25,7 +25,8 @@ with your own keys: a service you have no key for is switched off. The app speak
 - **Indoor plans** of the buildings mapped in OpenStreetMap, floor by floor.
 - **The map without a network**, along a route or for an area you choose to keep.
 - **Location history**, kept on the phone only: places, trips, the tram or bus line you took, a calendar, imports from
-  Google Maps Timeline and GPX, GPX export, and the story of your year (Maps’Wrapped).
+  Google Maps Timeline and GPX, GPX export, and the story of your year (Maps’Wrapped), which the app tells from
+  6 November to 6 January.
 - **Live sharing** of your position through a site of your own, sealed on the phone: the server passes on what it
   cannot read. A place or a route can be sent as a link in the same way.
 - **A browser linked to the phone.** A BeyondMaps site shows a code, the phone reads it: the saved places are then the

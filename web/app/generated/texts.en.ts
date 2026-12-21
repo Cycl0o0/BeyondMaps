@@ -85,6 +85,7 @@ export const texts = {
 	"ask_use_walk": "On foot to {0}",
 	"ask_use_weather": "Weather: {0}",
 	"ask_use_year": "your Maps’Wrapped {0}",
+	"ask_use_year_plain": "your year {0}",
 	"ask_you": "your position",
 	"at_the_point": "here",
 	"attr_contactless": "Contactless payment",

@@ -84,6 +84,7 @@
     <string name="ask_use_walk">À pied vers %1$s</string>
     <string name="ask_use_weather">Météo\u00A0: %1$s</string>
     <string name="ask_use_year">ton Maps’Wrapped %1$d</string>
+    <string name="ask_use_year_plain">ton année %1$d</string>
     <string name="ask_you">ta position</string>
     <string name="at_the_point">ici</string>
     <string name="attr_contactless">Paiement sans contact</string>
