@@ -301,7 +301,8 @@ struct ActionButton: View {
         let ink = primary ? tints.onAction : tints.tint
         VStack(spacing: 3) {
             IconView(icon, 22, ink)
-            Text(label).style(Type.label).foregroundStyle(ink).lineLimit(1)
+            // At its own size when it fits its button; otherwise the largest size that does, down to four fifths, then cut.
+            Text(label).style(Type.label).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 9)

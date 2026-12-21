@@ -297,8 +297,9 @@ keeps none. The code can be pasted instead.
 (cd ios && swift test)
 ```
 
-The second line draws the themes, AccuWeather's logo where the app shows it and the watch's screens again, and
-compares them with the pictures kept in the repository. The third tests the engine of the iOS app, on a Mac.
+The second line draws the themes, AccuWeather's logo where the app shows it, a row of actions with a long label and the
+watch's screens again, and compares them with the pictures kept in the repository. The third tests the engine of the iOS
+app, on a Mac.
 
 The services are not called by the tests. What they answer is read from [`testdata/`](testdata/README.md): answers in
 each service's own format, all of them made up, in a town that does not exist. The web version has tests of its own

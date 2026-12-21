@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -58,10 +60,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.beyondmaps.R
 import org.beyondmaps.core.Kind
 import org.beyondmaps.core.Service
@@ -71,6 +77,7 @@ import org.beyondmaps.ui.theme.Paper
 import org.beyondmaps.ui.theme.Type
 import org.beyondmaps.ui.theme.tints
 import org.beyondmaps.data.Role as Owned
+import kotlin.math.max
 
 /**
  * Four stripes as a meter, in the colors the theme gives the services. Each service has its stripe: full when it stands
@@ -207,7 +214,18 @@ fun RowScope.ActionButton(icon: ImageVector, label: String, primary: Boolean = f
     ) {
         val ink = if (primary) t.onAction else t.tint
         Icon(icon, null, Modifier.size(22.dp), ink)
-        Text(label, color = ink, style = Type.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = ink, style = Type.label, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = Shrinks)
+    }
+}
+
+/** A label at its own size when it fits its button; otherwise the largest size that does, down to four fifths, then cut. */
+private data object Shrinks : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        val full = Type.label.fontSize.value
+        val least = full * 0.8f
+        var size = full
+        while (size > least && performLayout(constraints, text, size.sp).let { it.didOverflowWidth || it.isLineEllipsized(it.lineCount - 1) }) size = max(least, size - 0.25f)
+        return size.sp
     }
 }
 
